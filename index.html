@@ -847,7 +847,8 @@
             <input type="text" id="editDisplayNameInput" placeholder="Например: Иван или CarryEnjoyer">
 
             <label class="field-label">Telegram @username</label>
-            <input type="text" id="editUsernameInput" placeholder="Загружается из Telegram" readonly>
+            <input type="text" id="editUsernameInput" placeholder="Получение данных Telegram…" readonly>
+            <div id="telegramIdentityStatus" style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.4;"></div>
 
             <div class="modal-actions">
                 <button type="button" class="btn-secondary" onclick="closeEditIdentityModal()">Отмена</button>
@@ -1025,29 +1026,23 @@
         }
 
         function getTelegramUser() {
-            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                return tg.initDataUnsafe.user;
+            const webApp = window.Telegram && window.Telegram.WebApp
+                ? window.Telegram.WebApp
+                : null;
+
+            if (webApp && webApp.initDataUnsafe && webApp.initDataUnsafe.user) {
+                return webApp.initDataUnsafe.user;
             }
-            const sources = [];
-            if (tg && tg.initData) sources.push(tg.initData);
-            if (window.location.hash && window.location.hash.includes('tgWebAppData=')) {
-                const hashParams = new URLSearchParams(window.location.hash.slice(1));
-                const rawData = hashParams.get('tgWebAppData');
-                if (rawData) sources.push(rawData);
-            }
-            if (window.location.search && window.location.search.includes('tgWebAppData=')) {
-                const qParams = new URLSearchParams(window.location.search.slice(1));
-                const rawData = qParams.get('tgWebAppData');
-                if (rawData) sources.push(rawData);
-            }
-            for (const raw of sources) {
+
+            const rawInitData = webApp && webApp.initData ? webApp.initData : '';
+            if (rawInitData) {
                 try {
-                    const params = new URLSearchParams(raw);
+                    const params = new URLSearchParams(rawInitData);
                     const userJson = params.get('user');
-                    if (userJson) {
-                        return JSON.parse(userJson);
-                    }
-                } catch (e) {}
+                    if (userJson) return JSON.parse(userJson);
+                } catch (e) {
+                    console.warn('Не удалось разобрать Telegram initData:', e);
+                }
             }
             return null;
         }
@@ -1068,24 +1063,34 @@
 
         function detectTelegramUser() {
             const user = getTelegramUser();
-            if (user) {
-                autoTgId = user.id ? String(user.id) : '';
-                autoTgNumericId = user.id ? Number(user.id) : null;
-                autoTgUsername = user.username ? '@' + user.username : '';
-                const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
-                autoTgDisplayName = fullName || autoTgUsername || (autoTgId ? ('ID: ' + autoTgId) : '');
-                const avatarEl = document.getElementById('user-avatar');
+            if (!user) {
+                autoTgId = '';
+                autoTgNumericId = null;
+                autoTgUsername = '';
+                autoTgDisplayName = '';
+                console.warn('Telegram WebApp user не получен. Проверь запуск Mini App через кнопку web_app.');
+                return false;
+            }
+
+            autoTgId = user.id ? String(user.id) : '';
+            autoTgNumericId = user.id ? Number(user.id) : null;
+            autoTgUsername = user.username ? '@' + user.username : '';
+            const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
+            autoTgDisplayName = fullName || autoTgUsername || (autoTgId ? ('ID: ' + autoTgId) : '');
+
+            const avatarEl = document.getElementById('user-avatar');
+            if (avatarEl) {
                 if (user.photo_url) {
                     const img = document.createElement('img');
                     img.src = user.photo_url;
-                    img.alt = 'Avatar';
+                    img.alt = 'Аватар Telegram';
                     avatarEl.innerHTML = '';
                     avatarEl.appendChild(img);
                 } else {
-                    const initial = (user.first_name || user.username || 'D')[0].toUpperCase();
-                    avatarEl.innerText = initial;
+                    avatarEl.innerText = (user.first_name || user.username || 'T')[0].toUpperCase();
                 }
             }
+            return true;
         }
 
         // Telegram передаёт username только если он публично задан у пользователя.
@@ -1109,8 +1114,37 @@
         }
 
         function openEditIdentityModal() {
-            document.getElementById('editDisplayNameInput').value = savedProfile.display_name || autoTgDisplayName || '';
+            const hasTelegramUser = detectTelegramUser();
+            if (hasTelegramUser) {
+                if (!savedProfile.display_name || savedProfile.display_name === 'Игрок') {
+                    savedProfile.display_name = autoTgDisplayName || 'Игрок';
+                }
+                savedProfile.tg_username = autoTgUsername || '';
+                saveJson(STORAGE_PROFILE_KEY, savedProfile);
+                syncProfileHeaderIdentity();
+            }
+
+            document.getElementById('editDisplayNameInput').value =
+                savedProfile.display_name || autoTgDisplayName || '';
             document.getElementById('editUsernameInput').value = autoTgUsername || '';
+
+            const status = document.getElementById('telegramIdentityStatus');
+            const webApp = window.Telegram && window.Telegram.WebApp
+                ? window.Telegram.WebApp
+                : null;
+
+            if (!webApp) {
+                status.textContent = 'Telegram WebApp API не обнаружен. Открой приложение кнопкой «Открыть поиск пати» в личном чате с ботом, а не обычной ссылкой.';
+            } else if (!webApp.initData) {
+                status.textContent = 'Telegram WebApp обнаружен, но initData пустой. Проверь способ запуска Mini App и настройки кнопки у бота.';
+            } else if (!hasTelegramUser) {
+                status.textContent = 'Telegram передал initData, но в нём нет данных пользователя. Нужна проверка запуска и клиентской версии Telegram.';
+            } else if (!autoTgUsername) {
+                status.textContent = 'Имя и ID получены. У аккаунта не задан публичный Telegram @username, поэтому Telegram его не передаёт.';
+            } else {
+                status.textContent = 'Данные успешно получены из Telegram.';
+            }
+
             document.getElementById('editIdentityModal').classList.add('open');
         }
 
@@ -1206,6 +1240,7 @@
         syncTelegramIdentityToProfile();
 
         let selectedProfileRole = savedProfile.role ? String(savedProfile.role) : '';
+        syncProfileHeaderIdentity();
 
         let serverRequests = [];
         let pendingRequestPayload = null;
