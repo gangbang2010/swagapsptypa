@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Dota 2 Party Finder</title>
-    <!-- Подключаем SDK Telegram Mini Apps -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
@@ -12,7 +11,7 @@
             --card-bg: #1c1c21;
             --text-main: #ffffff;
             --text-muted: #8e8e93;
-            --accent: #e74c3c; /* Дотерский красный */
+            --accent: #e74c3c;
             --accent-hover: #c0392b;
             --border: #2c2c33;
         }
@@ -28,7 +27,7 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-main);
-            padding-bottom: 80px; /* место под нижнее меню */
+            padding-bottom: 84px;
         }
 
         .container {
@@ -39,7 +38,7 @@
 
         h2 {
             font-size: 20px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             font-weight: 700;
         }
 
@@ -47,11 +46,11 @@
             background-color: var(--card-bg);
             border-radius: 14px;
             padding: 16px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             border: 1px solid var(--border);
         }
 
-        /* Переключатели позиций */
+        /* Позиции в заявке */
         .positions-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -69,7 +68,7 @@
             font-weight: 600;
             cursor: pointer;
             text-align: center;
-            transition: 0.2s;
+            transition: 0.15s;
         }
 
         .pos-btn.active {
@@ -78,7 +77,39 @@
             color: var(--accent);
         }
 
-        /* Тогглы (Микро / Дискорд) */
+        /* Фильтры в поиске */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .filter-chip {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .filter-chip.active {
+            background: rgba(231, 76, 60, 0.2);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        .filter-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        /* Тогглы */
         .toggle-row {
             display: flex;
             justify-content: space-between;
@@ -123,7 +154,6 @@
         input:checked + .slider { background-color: var(--accent); }
         input:checked + .slider:before { transform: translateX(20px); }
 
-        /* Кнопки */
         .btn-primary {
             width: 100%;
             background-color: var(--accent);
@@ -141,7 +171,6 @@
             background-color: var(--accent-hover);
         }
 
-        /* Поля ввода */
         input[type="text"], input[type="number"], textarea {
             width: 100%;
             background: #2c2c33;
@@ -154,7 +183,6 @@
             outline: none;
         }
 
-        /* Нижняя навигация */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -186,20 +214,13 @@
             font-size: 20px;
         }
 
-        /* Вкладки */
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
 
         .profile-header {
             display: flex;
             align-items: center;
             gap: 14px;
-            margin-bottom: 16px;
         }
 
         .avatar {
@@ -223,16 +244,28 @@
             margin-right: 4px;
             margin-top: 4px;
         }
+
+        .badge.pos-match {
+            border: 1px solid rgba(231, 76, 60, 0.7);
+            color: #ff9f94;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
 
     <div class="container">
-        
+
         <!-- ВКЛАДКА 1: МОЯ ЗАЯВКА -->
         <div id="tab-request" class="tab-content active">
             <h2>Моя заявка в пати</h2>
-            
+
             <div class="card">
                 <label style="font-size: 14px; color: var(--text-muted);">На каких позициях играешь? (можно несколько)</label>
                 <div class="positions-grid" id="positions">
@@ -276,32 +309,27 @@
             <button class="btn-primary" onclick="saveRequest()">Опубликовать заявку</button>
         </div>
 
-        <!-- ВКЛАДКА 2: ПОИСК (ЗАГЛУШКА ПОД ЛЕНТУ) -->
+        <!-- ВКЛАДКА 2: ПОИСК -->
         <div id="tab-search" class="tab-content">
             <h2>Поиск тиммейтов</h2>
-            
-            <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong>@dota_enjoyer</strong>
-                    <span style="color: var(--accent); font-weight: bold;">4200 MMR</span>
-                </div>
-                <div style="margin: 8px 0;">
-                    <span class="badge">Pos 1</span>
-                    <span class="badge">Pos 2</span>
-                    <span class="badge">🎤 Есть микро</span>
-                    <span class="badge">🎧 Discord</span>
-                </div>
-                <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">
-                    Ищу саппорта 4/5 для поднятия птс, играю с 19:00 по МСК.
-                </p>
-                <button class="btn-primary" style="padding: 10px; font-size: 14px;" onclick="tg.showAlert('Приглашение отправлено игроку!')">Позвать в пати</button>
+
+            <div class="filter-bar" id="filterBar">
+                <button type="button" class="filter-chip active" data-filter="all">Все</button>
+                <button type="button" class="filter-chip" data-filter="1">Pos 1</button>
+                <button type="button" class="filter-chip" data-filter="2">Pos 2</button>
+                <button type="button" class="filter-chip" data-filter="3">Pos 3</button>
+                <button type="button" class="filter-chip" data-filter="4">Pos 4</button>
+                <button type="button" class="filter-chip" data-filter="5">Pos 5</button>
             </div>
+            <div class="filter-hint" id="filterHint">Показаны заявки по всем позициям</div>
+
+            <div id="playersList"></div>
         </div>
 
         <!-- ВКЛАДКА 3: МОЙ ПРОФИЛЬ -->
         <div id="tab-profile" class="tab-content">
             <h2>Мой профиль</h2>
-            
+
             <div class="card">
                 <div class="profile-header">
                     <div class="avatar" id="user-avatar">D</div>
@@ -325,7 +353,6 @@
 
     </div>
 
-    <!-- НИЖНЕЕ МЕНЮ -->
     <div class="bottom-nav">
         <div class="nav-item active" onclick="switchTab('request', this)">
             <div class="nav-icon">📝</div>
@@ -343,9 +370,8 @@
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.expand(); // Разворачиваем на весь экран
+        tg.expand();
 
-        // Подтягиваем данные юзера из ТГ
         if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
             const user = tg.initDataUnsafe.user;
             document.getElementById('user-name').innerText = user.first_name || 'Игрок';
@@ -353,29 +379,143 @@
             document.getElementById('user-avatar').innerText = (user.first_name || 'D')[0].toUpperCase();
         }
 
-        // Логика выбора позиций
-        const posButtons = document.querySelectorAll('.pos-btn');
-        posButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                btn.classList.toggle('active');
+        // Выбор позиций в заявке
+        document.querySelectorAll('.pos-btn').forEach(btn => {
+            btn.addEventListener('click', () => btn.classList.toggle('active'));
+        });
+
+        // Тестовые заявки (позже заменишь на загрузку с бэкенда/БД)
+        const players = [
+            {
+                username: '@dota_enjoyer',
+                mmr: 4200,
+                positions: ['1', '2'],
+                mic: true,
+                discord: true,
+                comment: 'Ищу саппорта 4/5 для поднятия птс, играю с 19:00 по МСК.'
+            },
+            {
+                username: '@axe_offlane',
+                mmr: 3650,
+                positions: ['3'],
+                mic: true,
+                discord: true,
+                comment: 'Тройка, коллю смоки и темп. Нужна четвёрка с микро.'
+            },
+            {
+                username: '@rubick_enjoy',
+                mmr: 3900,
+                positions: ['4', '5'],
+                mic: true,
+                discord: false,
+                comment: 'Могу закрыть 4 или 5, общаюсь только в войсе Доты.'
+            },
+            {
+                username: '@pos4_gamer',
+                mmr: 4500,
+                positions: ['4'],
+                mic: false,
+                discord: true,
+                comment: 'Чистая четвёрка, сижу в ДС, без лишнего тильта.'
+            }
+        ];
+
+        const posNames = {
+            '1': 'Pos 1 (Керри)',
+            '2': 'Pos 2 (Мид)',
+            '3': 'Pos 3 (Хард)',
+            '4': 'Pos 4 (Сап)',
+            '5': 'Pos 5 (Фулл)'
+        };
+
+        // Пустой Set = режим "Все". Иначе набор выбранных позиций, например Set(['3', '4'])
+        let selectedFilters = new Set();
+
+        const filterChips = document.querySelectorAll('.filter-chip');
+        filterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                const value = chip.getAttribute('data-filter');
+
+                if (value === 'all') {
+                    selectedFilters.clear();
+                } else {
+                    if (selectedFilters.has(value)) {
+                        selectedFilters.delete(value);
+                    } else {
+                        selectedFilters.add(value);
+                    }
+                }
+
+                syncFilterChips();
+                renderPlayers();
             });
         });
 
-        // Переключение вкладок
+        function syncFilterChips() {
+            const allChip = document.querySelector('.filter-chip[data-filter="all"]');
+            const isAll = selectedFilters.size === 0;
+            allChip.classList.toggle('active', isAll);
+
+            filterChips.forEach(chip => {
+                const value = chip.getAttribute('data-filter');
+                if (value === 'all') return;
+                chip.classList.toggle('active', selectedFilters.has(value));
+            });
+
+            const hint = document.getElementById('filterHint');
+            if (isAll) {
+                hint.textContent = 'Показаны заявки по всем позициям';
+            } else {
+                const labels = Array.from(selectedFilters).sort().map(p => `Pos ${p}`).join(', ');
+                hint.textContent = `Фильтр: ${labels} (совпадение хотя бы по одной роли)`;
+            }
+        }
+
+        function renderPlayers() {
+            const list = document.getElementById('playersList');
+            const filtered = selectedFilters.size === 0
+                ? players
+                : players.filter(p => p.positions.some(pos => selectedFilters.has(pos)));
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="card empty-state">Под выбранные позиции пока никого нет</div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(p => {
+                const badges = [
+                    ...p.positions.map(pos => {
+                        const isMatch = selectedFilters.has(pos);
+                        return `<span class="badge ${isMatch ? 'pos-match' : ''}">${posNames[pos] || 'Pos ' + pos}</span>`;
+                    }),
+                    `<span class="badge">${p.mic ? '🎤 Есть микро' : '🔇 Без микро'}</span>`,
+                    `<span class="badge">${p.discord ? '🎧 Discord' : '❌ Без ДС'}</span>`
+                ].join('');
+
+                return `
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <strong>${p.username}</strong>
+                            <span style="color: var(--accent); font-weight: bold;">${p.mmr} MMR</span>
+                        </div>
+                        <div style="margin: 8px 0;">${badges}</div>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">${p.comment}</p>
+                        <button class="btn-primary" style="padding: 10px; font-size: 14px;" onclick="tg.showAlert('Приглашение отправлено ${p.username}!')">Позвать в пати</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function switchTab(tabId, navEl) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            
             document.getElementById('tab-' + tabId).classList.add('active');
             navEl.classList.add('active');
         }
 
-        // Отправка заявки боту
         function saveRequest() {
-            const selectedPositions = [];
-            document.querySelectorAll('.pos-btn.active').forEach(btn => {
-                selectedPositions.push(btn.getAttribute('data-pos'));
-            });
+            const selectedPositions = Array.from(document.querySelectorAll('.pos-btn.active'))
+                .map(btn => btn.getAttribute('data-pos'));
 
             if (selectedPositions.length === 0) {
                 tg.showAlert('Выбери хотя бы одну позицию!');
@@ -390,11 +530,9 @@
                 comment: document.getElementById('comment').value
             };
 
-            // Отправляем данные в Python-бота
             tg.sendData(JSON.stringify(data));
         }
 
-        // Сохранение профиля
         function saveProfile() {
             const data = {
                 type: 'profile',
@@ -404,6 +542,8 @@
 
             tg.sendData(JSON.stringify(data));
         }
+
+        renderPlayers();
     </script>
 </body>
 </html>
