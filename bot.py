@@ -24,8 +24,7 @@ async def cmd_start(message: types.Message):
         resize_keyboard=True
     )
     await message.answer(
-        "Йо! Это приложение для поиска пати в Dota 2." \
-"
+        "Йо! Это приложение для поиска пати в Dota 2.\n"
         "Нажми кнопку ниже, чтобы настроить профиль, выбрать позиции и найти тиммейтов.",
         reply_markup=kb
     )
@@ -48,15 +47,10 @@ async def handle_web_app_data(message: types.Message):
         comment = data.get("comment") or "Без комментария"
 
         await message.answer(
-            f"<b>✅ Твоя заявка обновлена!</b>
-
-"
-            f"🎯 Позиции: {positions}
-"
-            f"🎤 Микрофон: {mic}
-"
-            f"🎧 Discord: {ds}
-"
+            f"<b>✅ Твоя заявка обновлена!</b>\n"
+            f"🎯 Позиции: {positions}\n"
+            f"🎤 Микрофон: {mic}\n"
+            f"🎧 Discord: {ds}\n"
             f"💬 Коммент: {comment}",
             parse_mode="HTML"
         )
@@ -76,17 +70,11 @@ async def handle_web_app_data(message: types.Message):
         ds_text = (ds_info.get("link") or "не указан") if ds_info.get("enabled") else "не указан"
 
         await message.answer(
-            f"<b>👤 Профиль сохранен!</b>
-
-"
-            f"✈️ Telegram: {tg_username}
-"
-            f"🏆 MMR: {data.get('mmr')}
-"
-            f"⭐ Порядочность: {behavior_text}
-"
-            f"🆔 Friend ID: {data.get('friend_id') or 'не указан'}
-"
+            f"<b>👤 Профиль сохранен!</b>\n"
+            f"✈️ Telegram: {tg_username}\n"
+            f"🏆 MMR: {data.get('mmr')}\n"
+            f"⭐ Порядочность: {behavior_text}\n"
+            f"🆔 Friend ID: {data.get('friend_id') or 'не указан'}\n"
             f"🎧 Discord: {ds_text}",
             parse_mode="HTML"
         )
