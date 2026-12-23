@@ -1,31 +1,29 @@
 import asyncio
-import html
-import json
 import logging
 import os
-from aiogram import Bot, Dispatcher, types, F
+import sqlite3
+import time
+
+from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import CommandStart
-from aiogram.types import WebAppInfo, ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import KeyboardButton, ReplyKeyboardMarkup, WebAppInfo
+from dotenv import load_dotenv
+
+load_dotenv()
 
 TOKEN = os.getenv("BOT_TOKEN", "8470095947:AAESj_p0MFtn0_UmJ0yzIUlh1fnf0XeCL6s")
-WEB_APP_URL = "https://gangbang2010.github.io/swagapsptypa/"
+WEB_APP_URL = os.getenv("WEB_APP_URL", "https://gangbang2010.github.io/swagapsptypa/")
+DB_PATH = os.getenv("DB_PATH", "party_finder.db")
+REQUEST_TTL_SECONDS = int(os.getenv("REQUEST_TTL_SECONDS", "3600"))
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# Простая "база данных" в памяти (для продакшена лучше заменить на SQLite/PostgreSQL)
-users_db = {}
 
-
-def _extract_discord_link(data: dict) -> str:
-    discord_val = data.get("discord_link")
-    if isinstance(discord_val, str) and discord_val.strip():
-        return discord_val.strip()
-
-    discord_obj = data.get("discord")
-    if isinstance(discord_obj, dict):
-        return str(discord_obj.get("link") or "").strip()
-    return ""
+def get_conn() -> sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
 @dp.message(CommandStart())
@@ -34,116 +32,57 @@ async def cmd_start(message: types.Message):
         keyboard=[
             [KeyboardButton(text="🎮 Открыть поиск пати", web_app=WebAppInfo(url=WEB_APP_URL))]
         ],
-        resize_keyboard=True
+        resize_keyboard=True,
     )
     await message.answer(
         "Йо! Это приложение для поиска пати в Dota 2.\n"
         "Нажми кнопку ниже, чтобы открыть поиск пати и профиль.",
-        reply_markup=kb
+        reply_markup=kb,
     )
 
 
-@dp.message(F.web_app_data)
-async def handle_web_app_data(message: types.Message):
-    try:
-        data = json.loads(message.web_app_data.data)
-    except json.JSONDecodeError:
-        await message.answer("⚠️ Не удалось прочитать данные из приложения.")
-        return
+@dp.callback_query(F.data.startswith("req:extend:"))
+async def cb_extend_request(callback: types.CallbackQuery):
+    user_key = callback.data.split(":", 2)[2]
+    now = int(time.time())
+    expires_at = now + REQUEST_TTL_SECONDS
 
-    user_id = message.from_user.id
-    tg_username = f"@{message.from_user.username}" if message.from_user.username else f"id:{user_id}"
-
-    if user_id not in users_db:
-        users_db[user_id] = {}
-
-    if data.get("type") == "request":
-        dota_id = str(data.get("dota_id") or data.get("friend_id") or "").strip()
-        discord_link = _extract_discord_link(data)
-        mmr = data.get("mmr")
-        behavior_score = data.get("behavior_score")
-        positions_list = data.get("positions") or []
-
-        if mmr is None or behavior_score is None or not dota_id or not discord_link or not positions_list:
-            await message.answer(
-                "<b>⚠️ Не все обязательные поля заявки заполнены!</b>\n"
-                "Укажи позиции, MMR, порядочность (0–12000), ID Dota 2 и Discord.",
-                parse_mode="HTML"
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM requests WHERE user_id = ?", (user_key,)).fetchone()
+        if not row:
+            profile = conn.execute("SELECT * FROM profiles WHERE user_id = ?", (user_key,)).fetchone()
+            if not profile:
+                await callback.answer("Заявка не найдена. Создай новую в приложении.", show_alert=True)
+                await callback.message.edit_text(
+                    "ℹ️ Заявка не найдена. Открой приложение, чтобы создать новую."
+                )
+                return
+            await callback.answer("Заявка уже удалена. Открой приложение, чтобы создать заново.", show_alert=True)
+            await callback.message.edit_text(
+                "ℹ️ Старая заявка уже удалена из поиска. Нажми «Изменить», чтобы опубликовать новую."
             )
             return
 
-        users_db[user_id]["request"] = {
-            "user_id": user_id,
-            "username": tg_username,
-            "positions": positions_list,
-            "mmr": mmr,
-            "behavior_score": behavior_score,
-            "dota_id": dota_id,
-            "mic": bool(data.get("mic")),
-            "discord_link": discord_link,
-            "comment": str(data.get("comment") or "").strip(),
-        }
-
-        profile_saved_note = ""
-        if data.get("save_to_profile"):
-            users_db[user_id]["profile"] = {
-                "telegram": {"id": user_id, "username": tg_username},
-                "mmr": mmr,
-                "behavior_score": behavior_score,
-                "dota_id": dota_id,
-                "discord_link": discord_link,
-            }
-            profile_saved_note = "\n\n💾 <i>Данные также сохранены в твой профиль!</i>"
-
-        positions = html.escape(", ".join(str(p) for p in positions_list))
-        mic = "✅ Есть" if data.get("mic") else "❌ Нет"
-        comment = html.escape(str(data.get("comment") or "").strip() or "Без комментария")
-
-        await message.answer(
-            f"<b>✅ Заявка отправлена в общий поиск!</b>\n\n"
-            f"✈️ Telegram: {html.escape(tg_username)}\n"
-            f"🎯 Позиции: {positions}\n"
-            f"🏆 MMR: {html.escape(str(mmr))}\n"
-            f"⭐ Порядочность: {html.escape(str(behavior_score))}\n"
-            f"🎮 ID Dota 2: {html.escape(dota_id)}\n"
-            f"🎤 Микрофон: {mic}\n"
-            f"🎧 Discord: {html.escape(discord_link)}\n"
-            f"💬 Коммент: {comment}"
-            f"{profile_saved_note}",
-            parse_mode="HTML"
+        conn.execute(
+            "UPDATE requests SET created_at = ?, expires_at = ? WHERE user_id = ?",
+            (now, expires_at, user_key),
         )
+        conn.commit()
 
-    elif data.get("type") == "profile":
-        mmr = data.get("mmr")
-        behavior = data.get("behavior_score")
-        dota_id = str(data.get("dota_id") or data.get("friend_id") or "").strip()
-        discord_link = _extract_discord_link(data)
+    await callback.answer("Заявка продлена на 1 час ✅")
+    await callback.message.edit_text("✅ <b>Заявка продлена ещё на 1 час!</b>", parse_mode="HTML")
 
-        if mmr is None or behavior is None or not dota_id or not discord_link:
-            await message.answer(
-                "<b>⚠️ Не все обязательные поля заполнены!</b>\n"
-                "Укажи MMR, порядочность (0–12000), ID Dota 2 и Discord.",
-                parse_mode="HTML"
-            )
-            return
 
-        users_db[user_id]["profile"] = {
-            "telegram": {"id": user_id, "username": tg_username},
-            "mmr": mmr,
-            "behavior_score": behavior,
-            "dota_id": dota_id,
-            "discord_link": discord_link,
-        }
+@dp.callback_query(F.data.startswith("req:delete:"))
+async def cb_delete_request(callback: types.CallbackQuery):
+    user_key = callback.data.split(":", 2)[2]
 
-        await message.answer(
-            f"<b>👤 Профиль сохранен!</b>\n\n"
-            f"✈️ Telegram: {html.escape(tg_username)}\n"
-            f"🏆 MMR: {html.escape(str(mmr))}\n"
-            f"⭐ Порядочность: {html.escape(str(behavior))}\n"
-            f"🎮 ID Dota 2: {html.escape(dota_id)}\n"
-            f"🎧 Discord: {html.escape(discord_link)}",
-            parse_mode="HTML"
-        )
+    with get_conn() as conn:
+        conn.execute("DELETE FROM requests WHERE user_id = ?", (user_key,))
+        conn.commit()
+
+    await callback.answer("Заявка удалена 🗑")
+    await callback.message.edit_text("🗑 <b>Заявка удалена из поиска.</b>", parse_mode="HTML")
 
 
 async def main():

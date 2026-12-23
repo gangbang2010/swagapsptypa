@@ -32,7 +32,6 @@
             min-height: 100vh;
         }
 
-        /* Полноэкранный экран приветствия */
         .welcome-screen {
             position: fixed;
             inset: 0;
@@ -131,7 +130,6 @@
             display: none !important;
         }
 
-        /* Уведомление сверху (Toast) */
         .toast-banner {
             position: fixed;
             top: 14px;
@@ -229,7 +227,6 @@
             margin-top: 10px;
         }
 
-        /* Сворачиваемые фильтры */
         .filters-card {
             padding: 12px;
         }
@@ -289,7 +286,6 @@
             display: block;
         }
 
-        /* Позиции в модалке */
         .positions-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -316,7 +312,6 @@
             color: var(--accent);
         }
 
-        /* Фильтры в поиске */
         .filter-section-label {
             font-size: 12px;
             color: var(--text-muted);
@@ -396,7 +391,6 @@
             margin-bottom: 12px;
         }
 
-        /* Тогглы */
         .toggle-row {
             display: flex;
             justify-content: space-between;
@@ -599,6 +593,12 @@
             color: #ff9f94;
         }
 
+        .ttl-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
         .empty-state {
             text-align: center;
             padding: 28px 16px;
@@ -612,7 +612,6 @@
             font-weight: 700;
         }
 
-        /* Модальные окна */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -656,7 +655,6 @@
 </head>
 <body>
 
-    <!-- ЭКРАН ПРИВЕТСТВИЯ НА ВЕСЬ ЭКРАН -->
     <div id="welcomeScreen" class="welcome-screen">
         <div class="welcome-card">
             <div class="welcome-icon">🎮</div>
@@ -673,12 +671,10 @@
         </div>
     </div>
 
-    <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ ВВЕРХУ -->
     <div id="toastBanner" class="toast-banner">Готово</div>
 
     <div id="mainApp" class="container app-hidden">
 
-        <!-- ВКЛАДКА 1: ПОИСК ПАТИ -->
         <div id="tab-search" class="tab-content active">
             <div class="header-row">
                 <h2>Поиск пати</h2>
@@ -732,7 +728,6 @@
             <div id="playersList"></div>
         </div>
 
-        <!-- ВКЛАДКА 2: МОЙ ПРОФИЛЬ -->
         <div id="tab-profile" class="tab-content">
             <h2>Мой профиль</h2>
 
@@ -778,7 +773,6 @@
 
     </div>
 
-    <!-- НИЖНЕЕ МЕНЮ (только Поиск пати и Мой профиль) -->
     <div id="bottomNav" class="bottom-nav app-hidden">
         <div class="nav-item active" onclick="switchTab('search', this)">
             <div class="nav-icon">🔍</div>
@@ -790,11 +784,10 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА: СОЗДАНИЕ ЗАЯВКИ -->
     <div id="createRequestModal" class="modal-overlay">
         <div class="modal-sheet">
             <div class="modal-title">Создать заявку</div>
-            <div class="modal-subtitle">Данные подтянулись из профиля — можешь поменять их для этой заявки.</div>
+            <div class="modal-subtitle">Заявка действует 1 час, после чего автоматически убирается из поиска.</div>
 
             <label class="field-label" style="margin-top: 0;">Позиции (можно несколько)<span class="required-star">*</span></label>
             <div class="positions-grid" id="modalPositions">
@@ -845,7 +838,6 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА: СОХРАНИТЬ ДАННЫЕ В ПРОФИЛЬ? -->
     <div id="saveProfilePromptModal" class="modal-overlay">
         <div class="modal-sheet">
             <div class="modal-title">Сохранить эти данные в профиль?</div>
@@ -860,14 +852,16 @@
     </div>
 
     <script>
+        // ЗАМЕНИ НА АДРЕС ТВОЕГО ЗАДЕПЛОЕННОГО СЕРВЕРА (HTTPS), например: https://my-server.up.railway.app
+        const API_BASE_URL = 'https://swagapsptypa.onrender.com/';
+
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         if (tg) {
             tg.ready();
             tg.expand();
         }
 
-        const STORAGE_PROFILE_KEY = 'dota_pf_profile_v2';
-        const STORAGE_MY_REQUEST_KEY = 'dota_pf_my_request_v2';
+        const STORAGE_PROFILE_KEY = 'dota_pf_profile_v3';
 
         function startApp() {
             const welcome = document.getElementById('welcomeScreen');
@@ -877,6 +871,7 @@
             mainApp.classList.remove('app-hidden');
             bottomNav.classList.remove('app-hidden');
             welcome.classList.add('hidden');
+            loadRequestsFromServer();
         }
 
         function toggleFilters() {
@@ -897,7 +892,6 @@
             }, 3000);
         }
 
-        // Надёжное извлечение данных пользователя Telegram (initDataUnsafe, initData и URL hash)
         function getTelegramUser() {
             if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
                 return tg.initDataUnsafe.user;
@@ -923,12 +917,14 @@
 
         let autoTgUsername = '';
         let autoTgId = '';
+        let autoTgNumericId = null;
         let autoTgDisplayName = 'Игрок';
 
         function applyTelegramUserToUI() {
             const user = getTelegramUser();
             if (user) {
                 autoTgId = user.id ? String(user.id) : '';
+                autoTgNumericId = user.id ? Number(user.id) : null;
                 autoTgUsername = user.username ? '@' + user.username : '';
 
                 const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
@@ -978,28 +974,16 @@
             } catch (e) {}
         }
 
-        // Локальное состояние профиля (с мягкой миграцией со старых ключей)
-        const legacyProfile = loadJson('dota_pf_profile_v1', null);
         let savedProfile = loadJson(STORAGE_PROFILE_KEY, {
-            mmr: legacyProfile && legacyProfile.mmr !== undefined ? legacyProfile.mmr : '',
-            behavior_score: legacyProfile && legacyProfile.behavior_score !== undefined ? legacyProfile.behavior_score : '',
-            dota_id: legacyProfile && (legacyProfile.dota_id || legacyProfile.friend_id) ? (legacyProfile.dota_id || legacyProfile.friend_id) : '',
-            discord_link: legacyProfile && legacyProfile.discord_link ? legacyProfile.discord_link : ''
+            mmr: '',
+            behavior_score: '',
+            dota_id: '',
+            discord_link: ''
         });
 
-        let myLocalRequest = loadJson(STORAGE_MY_REQUEST_KEY, null);
-        if (!myLocalRequest) {
-            const legacyReq = loadJson('dota_pf_my_request_v1', null);
-            if (legacyReq) {
-                myLocalRequest = {
-                    ...legacyReq,
-                    dota_id: legacyReq.dota_id || legacyReq.friend_id || '',
-                    discord_link: legacyReq.discord_link || ''
-                };
-            }
-        }
-
+        let serverRequests = [];
         let pendingRequestPayload = null;
+        let isServerReachable = true;
 
         function applyProfileToUI() {
             document.getElementById('userMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null && savedProfile.mmr !== undefined ? savedProfile.mmr : '';
@@ -1009,58 +993,40 @@
         }
         applyProfileToUI();
 
-        // Выбор позиций в модалке
+        async function loadProfileFromServer() {
+            try {
+                const resp = await fetch(`${API_BASE_URL}/api/profile/${encodeURIComponent(currentUserKey)}`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (data.profile) {
+                    savedProfile = {
+                        mmr: data.profile.mmr,
+                        behavior_score: data.profile.behavior_score,
+                        dota_id: data.profile.dota_id,
+                        discord_link: data.profile.discord_link
+                    };
+                    saveJson(STORAGE_PROFILE_KEY, savedProfile);
+                    applyProfileToUI();
+                }
+            } catch (e) {}
+        }
+
+        async function loadRequestsFromServer() {
+            try {
+                const resp = await fetch(`${API_BASE_URL}/api/requests`);
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                serverRequests = Array.isArray(data.requests) ? data.requests : [];
+                isServerReachable = true;
+            } catch (e) {
+                isServerReachable = false;
+            }
+            renderPlayers();
+        }
+
         document.querySelectorAll('#modalPositions .pos-btn').forEach(btn => {
             btn.addEventListener('click', () => btn.classList.toggle('active'));
         });
-
-        // Тестовые заявки других игроков
-        const otherPlayers = [
-            {
-                owner_key: 'demo_1',
-                username: '@dota_enjoyer',
-                mmr: 4200,
-                behavior_score: 11200,
-                dota_id: '104200112',
-                positions: ['1', '2'],
-                mic: true,
-                discord_link: 'dota_enjoyer',
-                comment: 'Ищу саппорта 4/5 для поднятия птс, играю с 19:00 по МСК.'
-            },
-            {
-                owner_key: 'demo_2',
-                username: '@axe_offlane',
-                mmr: 3650,
-                behavior_score: 9800,
-                dota_id: '209365098',
-                positions: ['3'],
-                mic: true,
-                discord_link: 'axe_offlane',
-                comment: 'Тройка, коллю смоки и темп. Нужна четвёрка с микро.'
-            },
-            {
-                owner_key: 'demo_3',
-                username: '@rubick_enjoy',
-                mmr: 3900,
-                behavior_score: 8500,
-                dota_id: '308390085',
-                positions: ['4', '5'],
-                mic: true,
-                discord_link: 'rubick_enjoy',
-                comment: 'Могу закрыть 4 или 5, сижу в ДС и войсе Доты.'
-            },
-            {
-                owner_key: 'demo_4',
-                username: '@pos4_gamer',
-                mmr: 4500,
-                behavior_score: 12000,
-                dota_id: '405450012',
-                positions: ['4'],
-                mic: false,
-                discord_link: 'pos4_gamer',
-                comment: 'Чистая четвёрка, сижу в ДС, без лишнего тильта.'
-            }
-        ];
 
         const posNames = {
             '1': 'Pos 1 (Керри)',
@@ -1070,7 +1036,6 @@
             '5': 'Pos 5 (Фулл)'
         };
 
-        // Состояние фильтров
         let selectedPositionsFilter = new Set();
         let micFilter = 'all';
 
@@ -1181,31 +1146,42 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function getAllPlayers() {
-            const list = [...otherPlayers];
-            if (myLocalRequest) {
-                list.unshift(myLocalRequest);
-            }
-            return list;
+        function formatRemaining(expiresAt) {
+            if (!expiresAt) return '';
+            const diffSec = Math.max(0, Math.floor(expiresAt - Date.now() / 1000));
+            const mins = Math.ceil(diffSec / 60);
+            if (mins <= 0) return 'Истекает...';
+            return `Осталось ~${mins} мин`;
         }
 
-        function deleteMyRequest() {
-            myLocalRequest = null;
+        function getMyRequest() {
+            return serverRequests.find(r => r.owner_key === currentUserKey || r.user_id === currentUserKey) || null;
+        }
+
+        async function deleteMyRequest() {
             try {
-                localStorage.removeItem(STORAGE_MY_REQUEST_KEY);
-                localStorage.removeItem('dota_pf_my_request_v1');
-            } catch (e) {}
-            renderPlayers();
-            showToast('Заявка удалена');
+                const resp = await fetch(`${API_BASE_URL}/api/requests/${encodeURIComponent(currentUserKey)}`, {
+                    method: 'DELETE'
+                });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                serverRequests = serverRequests.filter(r => r.owner_key !== currentUserKey && r.user_id !== currentUserKey);
+                renderPlayers();
+                showToast('Заявка удалена');
+            } catch (e) {
+                notifyAlert('Не удалось удалить заявку: сервер недоступен.');
+            }
         }
 
         function renderPlayers() {
             const list = document.getElementById('playersList');
+            const nowSec = Math.floor(Date.now() / 1000);
             const mmrMin = parseOptionalNumber(filterMmrMinEl.value);
             const mmrMax = parseOptionalNumber(filterMmrMaxEl.value);
             const behaviorMin = parseOptionalNumber(filterBehaviorMinEl.value);
 
-            const filtered = getAllPlayers().filter(p => {
+            const activeRequests = serverRequests.filter(p => !p.expires_at || p.expires_at > nowSec);
+
+            const filtered = activeRequests.filter(p => {
                 const positions = Array.isArray(p.positions) ? p.positions : [];
                 const mmr = Number(p.mmr);
                 const behavior = Number(p.behavior_score);
@@ -1223,13 +1199,25 @@
                 return matchPos && matchMmrMin && matchMmrMax && matchBehavior && matchMic;
             });
 
+            filtered.sort((a, b) => {
+                const aMine = (a.owner_key === currentUserKey || a.user_id === currentUserKey) ? 1 : 0;
+                const bMine = (b.owner_key === currentUserKey || b.user_id === currentUserKey) ? 1 : 0;
+                if (aMine !== bMine) return bMine - aMine;
+                return (b.created_at || 0) - (a.created_at || 0);
+            });
+
             if (filtered.length === 0) {
-                list.innerHTML = '<div class="card empty-state">Под выбранные фильтры пока никого нет</div>';
+                const emptyText = isServerReachable
+                    ? (activeRequests.length === 0
+                        ? 'Пока нет активных заявок. Нажми «+ Создать», чтобы быть первым!'
+                        : 'Под выбранные фильтры пока никого нет')
+                    : 'Не удалось подключиться к серверу. Проверь API_BASE_URL в index.html.';
+                list.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
                 return;
             }
 
             list.innerHTML = filtered.map(p => {
-                const isMine = p.owner_key === currentUserKey;
+                const isMine = p.owner_key === currentUserKey || p.user_id === currentUserKey;
                 const positions = Array.isArray(p.positions) ? p.positions : [];
 
                 const badges = [
@@ -1246,12 +1234,16 @@
                     ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">🎮 Dota 2 ID: ${escapeHtml(p.dota_id)}</div>`
                     : '';
 
+                const ttlHtml = p.expires_at
+                    ? `<div class="ttl-text">⏱ ${escapeHtml(formatRemaining(p.expires_at))}</div>`
+                    : '';
+
                 const actionHtml = isMine
                     ? `<div class="my-card-actions">
                            <button class="btn-secondary" style="padding: 10px; font-size: 14px;" onclick="openCreateModal()">Изменить</button>
                            <button class="btn-danger" onclick="deleteMyRequest()">Удалить</button>
                        </div>`
-                    : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="showToast('Приглашение отправлено')">Позвать в пати</button>`;
+                    : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="showToast('Напиши игроку в TG или Discord')">Позвать в пати</button>`;
 
                 return `
                     <div class="card ${isMine ? 'my-request-card' : ''}">
@@ -1263,6 +1255,7 @@
                         <div style="margin: 8px 0;">${badges.join('')}</div>
                         ${dotaIdHtml}
                         <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">${escapeHtml(p.comment || 'Без комментария')}</p>
+                        ${ttlHtml}
                         ${actionHtml}
                     </div>
                 `;
@@ -1277,17 +1270,18 @@
         }
 
         function openCreateModal() {
-            document.getElementById('reqMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null && savedProfile.mmr !== undefined ? savedProfile.mmr : '';
-            document.getElementById('reqBehavior').value = savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null && savedProfile.behavior_score !== undefined ? savedProfile.behavior_score : '';
-            document.getElementById('reqDotaId').value = savedProfile.dota_id || '';
-            document.getElementById('reqDsLink').value = savedProfile.discord_link || '';
+            const myReq = getMyRequest();
+            document.getElementById('reqMmr').value = myReq ? myReq.mmr : (savedProfile.mmr !== '' && savedProfile.mmr !== null && savedProfile.mmr !== undefined ? savedProfile.mmr : '');
+            document.getElementById('reqBehavior').value = myReq ? myReq.behavior_score : (savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null && savedProfile.behavior_score !== undefined ? savedProfile.behavior_score : '');
+            document.getElementById('reqDotaId').value = myReq ? myReq.dota_id : (savedProfile.dota_id || '');
+            document.getElementById('reqDsLink').value = myReq ? myReq.discord_link : (savedProfile.discord_link || '');
 
-            const activePositions = new Set(myLocalRequest && Array.isArray(myLocalRequest.positions) ? myLocalRequest.positions : []);
+            const activePositions = new Set(myReq && Array.isArray(myReq.positions) ? myReq.positions : []);
             document.querySelectorAll('#modalPositions .pos-btn').forEach(btn => {
                 btn.classList.toggle('active', activePositions.has(btn.getAttribute('data-pos')));
             });
-            document.getElementById('reqHasMic').checked = myLocalRequest ? Boolean(myLocalRequest.mic) : true;
-            document.getElementById('reqComment').value = myLocalRequest ? (myLocalRequest.comment || '') : '';
+            document.getElementById('reqHasMic').checked = myReq ? Boolean(myReq.mic) : true;
+            document.getElementById('reqComment').value = myReq ? (myReq.comment || '') : '';
 
             document.getElementById('createRequestModal').classList.add('open');
         }
@@ -1345,8 +1339,8 @@
             }
 
             pendingRequestPayload = {
-                type: 'request',
-                owner_key: currentUserKey,
+                user_id: currentUserKey,
+                tg_chat_id: autoTgNumericId,
                 username: currentUserLabel,
                 positions: selectedPositions,
                 mmr: Number(mmrRaw),
@@ -1367,32 +1361,47 @@
             }
         }
 
-        function finishRequest(saveToProfile) {
+        async function finishRequest(saveToProfile) {
             document.getElementById('saveProfilePromptModal').classList.remove('open');
             if (!pendingRequestPayload) return;
 
             pendingRequestPayload.save_to_profile = saveToProfile;
 
-            if (saveToProfile) {
-                savedProfile = {
-                    mmr: pendingRequestPayload.mmr,
-                    behavior_score: pendingRequestPayload.behavior_score,
-                    dota_id: pendingRequestPayload.dota_id,
-                    discord_link: pendingRequestPayload.discord_link
-                };
-                saveJson(STORAGE_PROFILE_KEY, savedProfile);
-                applyProfileToUI();
+            try {
+                const resp = await fetch(`${API_BASE_URL}/api/requests`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pendingRequestPayload)
+                });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+
+                if (saveToProfile) {
+                    savedProfile = {
+                        mmr: pendingRequestPayload.mmr,
+                        behavior_score: pendingRequestPayload.behavior_score,
+                        dota_id: pendingRequestPayload.dota_id,
+                        discord_link: pendingRequestPayload.discord_link
+                    };
+                    saveJson(STORAGE_PROFILE_KEY, savedProfile);
+                    applyProfileToUI();
+                }
+
+                if (data.request) {
+                    serverRequests = serverRequests.filter(r => r.user_id !== currentUserKey && r.owner_key !== currentUserKey);
+                    serverRequests.unshift(data.request);
+                    isServerReachable = true;
+                }
+                renderPlayers();
+                showToast('Готово');
+            } catch (e) {
+                notifyAlert('Не удалось отправить заявку: проверь сервер и API_BASE_URL.');
+            } finally {
+                pendingRequestPayload = null;
             }
-
-            myLocalRequest = { ...pendingRequestPayload };
-            saveJson(STORAGE_MY_REQUEST_KEY, myLocalRequest);
-            renderPlayers();
-
-            pendingRequestPayload = null;
-            showToast('Готово');
         }
 
-        function saveProfile() {
+        async function saveProfile() {
             const mmrRaw = document.getElementById('userMmr').value.trim();
             const behaviorRaw = document.getElementById('behaviorScore').value.trim();
             const dotaIdRaw = document.getElementById('dotaId').value.trim();
@@ -1415,19 +1424,49 @@
                 return;
             }
 
-            savedProfile = {
+            const payload = {
+                user_id: currentUserKey,
+                username: currentUserLabel,
                 mmr: Number(mmrRaw),
                 behavior_score: Number(behaviorRaw),
                 dota_id: dotaIdRaw,
                 discord_link: dsLinkRaw
             };
+
+            savedProfile = {
+                mmr: payload.mmr,
+                behavior_score: payload.behavior_score,
+                dota_id: payload.dota_id,
+                discord_link: payload.discord_link
+            };
             saveJson(STORAGE_PROFILE_KEY, savedProfile);
 
-            showToast('Готово');
+            try {
+                const resp = await fetch(`${API_BASE_URL}/api/profile`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                showToast('Готово');
+            } catch (e) {
+                notifyAlert('Сохранено локально, но не удалось синхронизировать с сервером.');
+            }
         }
 
         syncFilterUI();
-        renderPlayers();
+        loadProfileFromServer();
+        loadRequestsFromServer();
+
+        // Если приложение открыто по кнопке "Изменить" из уведомления бота
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('action') === 'edit') {
+            startApp();
+            setTimeout(openCreateModal, 200);
+        }
+
+        // Обновляем оставшееся время и список раз в 30 сек
+        setInterval(loadRequestsFromServer, 30000);
     </script>
 </body>
 </html>
