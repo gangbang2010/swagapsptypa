@@ -26,8 +26,20 @@ def get_conn() -> sqlite3.Connection:
     return conn
 
 
+def _format_tg_user_greeting(user: types.User | None) -> str:
+    if not user:
+        return "Игрок"
+    full_name = " ".join(p for p in (user.first_name, user.last_name) if p).strip()
+    if user.username and full_name:
+        return f"{full_name} (@{user.username})"
+    if user.username:
+        return f"@{user.username}"
+    return full_name or f"ID {user.id}"
+
+
 @dp.message(CommandStart())
 async def cmd_start(message: types.Message):
+    greeting = _format_tg_user_greeting(message.from_user)
     kb = ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="🎮 Открыть поиск пати", web_app=WebAppInfo(url=WEB_APP_URL))]
@@ -35,7 +47,8 @@ async def cmd_start(message: types.Message):
         resize_keyboard=True,
     )
     await message.answer(
-        "Йо! Это приложение для поиска пати в Dota 2.\n"
+        f"Йо, {greeting}! Это приложение для поиска пати в Dota 2.\n"
+        "Ник и @username подтянутся в мини-приложении автоматически. "
         "Нажми кнопку ниже, чтобы открыть поиск пати и профиль.",
         reply_markup=kb,
     )

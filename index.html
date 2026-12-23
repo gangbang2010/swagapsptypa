@@ -588,6 +588,32 @@
             margin-top: 4px;
         }
 
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .role-btn {
+            background: #2c2c33;
+            border: 1px solid transparent;
+            color: var(--text-main);
+            padding: 8px 2px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.15s;
+        }
+
+        .role-btn.active {
+            background: rgba(231, 76, 60, 0.2);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
         .badge.pos-match {
             border: 1px solid rgba(231, 76, 60, 0.7);
             color: #ff9f94;
@@ -737,6 +763,7 @@
                     <div>
                         <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
                         <div style="font-size: 13px; color: var(--text-muted);" id="user-username">@username</div>
+                        <div style="margin-top: 4px;" id="user-role-badge"></div>
                     </div>
                 </div>
             </div>
@@ -766,6 +793,17 @@
                     Discord (ссылка или ник)<span class="required-star">*</span>
                 </label>
                 <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname" required>
+
+                <label class="field-label">
+                    Основная роль в профиле
+                </label>
+                <div class="role-grid" id="profileRoleGrid">
+                    <button type="button" class="role-btn" data-role="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></button>
+                    <button type="button" class="role-btn" data-role="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></button>
+                    <button type="button" class="role-btn" data-role="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></button>
+                    <button type="button" class="role-btn" data-role="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></button>
+                    <button type="button" class="role-btn" data-role="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></button>
+                </div>
 
                 <button class="btn-primary" style="margin-top: 18px;" onclick="saveProfile()">Сохранить профиль</button>
             </div>
@@ -903,6 +941,11 @@
                 const rawData = hashParams.get('tgWebAppData');
                 if (rawData) sources.push(rawData);
             }
+            if (window.location.search && window.location.search.includes('tgWebAppData=')) {
+                const qParams = new URLSearchParams(window.location.search.slice(1));
+                const rawData = qParams.get('tgWebAppData');
+                if (rawData) sources.push(rawData);
+            }
             for (const raw of sources) {
                 try {
                     const params = new URLSearchParams(raw);
@@ -998,18 +1041,46 @@
             mmr: '',
             behavior_score: '',
             dota_id: '',
-            discord_link: ''
+            discord_link: '',
+            role: ''
         });
+
+        let selectedProfileRole = savedProfile.role ? String(savedProfile.role) : '';
 
         let serverRequests = [];
         let pendingRequestPayload = null;
         let isServerReachable = true;
+
+        function syncProfileRoleUI() {
+            document.querySelectorAll('#profileRoleGrid .role-btn').forEach(btn => {
+                const roleVal = btn.getAttribute('data-role');
+                btn.classList.toggle('active', roleVal === selectedProfileRole);
+            });
+            const badgeEl = document.getElementById('user-role-badge');
+            if (badgeEl) {
+                if (selectedProfileRole && posNames[selectedProfileRole]) {
+                    badgeEl.innerHTML = `<span class="badge pos-match">Роль: ${escapeHtml(posNames[selectedProfileRole])}</span>`;
+                } else {
+                    badgeEl.innerHTML = '';
+                }
+            }
+        }
+
+        document.querySelectorAll('#profileRoleGrid .role-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const roleVal = btn.getAttribute('data-role');
+                selectedProfileRole = (selectedProfileRole === roleVal) ? '' : roleVal;
+                syncProfileRoleUI();
+            });
+        });
 
         function applyProfileToUI() {
             document.getElementById('userMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null && savedProfile.mmr !== undefined ? savedProfile.mmr : '';
             document.getElementById('behaviorScore').value = savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null && savedProfile.behavior_score !== undefined ? savedProfile.behavior_score : '';
             document.getElementById('dotaId').value = savedProfile.dota_id || '';
             document.getElementById('dsLink').value = savedProfile.discord_link || '';
+            selectedProfileRole = savedProfile.role ? String(savedProfile.role) : '';
+            syncProfileRoleUI();
         }
         applyProfileToUI();
 
@@ -1023,7 +1094,8 @@
                         mmr: data.profile.mmr,
                         behavior_score: data.profile.behavior_score,
                         dota_id: data.profile.dota_id,
-                        discord_link: data.profile.discord_link
+                        discord_link: data.profile.discord_link,
+                        role: data.profile.role || savedProfile.role || ''
                     };
                     saveJson(STORAGE_PROFILE_KEY, savedProfile);
                     applyProfileToUI();
@@ -1306,7 +1378,12 @@
             document.getElementById('reqDotaId').value = myReq ? myReq.dota_id : (savedProfile.dota_id || '');
             document.getElementById('reqDsLink').value = myReq ? myReq.discord_link : (savedProfile.discord_link || '');
 
-            const activePositions = new Set(myReq && Array.isArray(myReq.positions) ? myReq.positions : []);
+            const fallbackPositions = savedProfile.role ? [String(savedProfile.role)] : [];
+            const activePositions = new Set(
+                myReq && Array.isArray(myReq.positions) && myReq.positions.length > 0
+                    ? myReq.positions
+                    : fallbackPositions
+            );
             document.querySelectorAll('#modalPositions .pos-btn').forEach(btn => {
                 btn.classList.toggle('active', activePositions.has(btn.getAttribute('data-pos')));
             });
@@ -1460,14 +1537,16 @@
                 mmr: Number(mmrRaw),
                 behavior_score: Number(behaviorRaw),
                 dota_id: dotaIdRaw,
-                discord_link: dsLinkRaw
+                discord_link: dsLinkRaw,
+                role: selectedProfileRole || null
             };
 
             savedProfile = {
                 mmr: payload.mmr,
                 behavior_score: payload.behavior_score,
                 dota_id: payload.dota_id,
-                discord_link: payload.discord_link
+                discord_link: payload.discord_link,
+                role: selectedProfileRole
             };
             saveJson(STORAGE_PROFILE_KEY, savedProfile);
 
