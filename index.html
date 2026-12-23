@@ -455,6 +455,20 @@
             btn.addEventListener('click', () => btn.classList.toggle('active'));
         });
 
+        const toggleTg = document.getElementById('toggleTg');
+const toggleDs = document.getElementById('toggleDs');
+const tgField = document.getElementById('tgField');
+const dsField = document.getElementById('dsField');
+
+toggleTg.addEventListener('change', syncContactFields);
+toggleDs.addEventListener('change', syncContactFields);
+syncContactFields();
+
+function syncContactFields() {
+    tgField.classList.toggle('visible', toggleTg.checked);
+    dsField.classList.toggle('visible', toggleDs.checked);
+}
+
         // Тестовые заявки (позже заменишь на загрузку с бэкенда/БД)
         const players = [
             {
@@ -605,14 +619,27 @@
         }
 
         function saveProfile() {
-            const data = {
-                type: 'profile',
-                mmr: document.getElementById('userMmr').value,
-                friend_id: document.getElementById('friendId').value
-            };
+    const tgEnabled = toggleTg.checked;
+    const dsEnabled = toggleDs.checked;
 
-            tg.sendData(JSON.stringify(data));
+    const data = {
+        type: 'profile',
+        mmr: document.getElementById('userMmr').value,
+        friend_id: document.getElementById('friendId').value,
+        contacts: {
+            telegram: {
+                enabled: tgEnabled,
+                link: tgEnabled ? document.getElementById('tgLink').value.trim() : ''
+            },
+            discord: {
+                enabled: dsEnabled,
+                link: dsEnabled ? document.getElementById('dsLink').value.trim() : ''
+            }
         }
+    };
+
+    tg.sendData(JSON.stringify(data));
+}
 
         renderPlayers();
     </script>

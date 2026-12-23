@@ -5,9 +5,9 @@ from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import CommandStart
 from aiogram.types import WebAppInfo, ReplyKeyboardMarkup, KeyboardButton
 
-TOKEN = "ТВОЙ_ТОКЕН_ОТ_BOTFATHER"
+TOKEN = "8470095947:AAESj_p0MFtn0_UmJ0yzIUlh1fnf0XeCL6s"
 # Сюда вставляешь ссылку, где хостится твой index.html (обязательно HTTPS!)
-WEB_APP_URL = "https://твой-сайт.github.io/dota-app/"
+WEB_APP_URL = "https://gangbang2010.github.io/swagapsptypa/"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
