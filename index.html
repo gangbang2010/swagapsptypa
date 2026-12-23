@@ -739,10 +739,17 @@
                     </div>
 
                     <span class="filter-section-label">Микрофон</span>
-                    <div class="filter-bar" id="filterMicBar" style="margin-bottom: 0;">
+                    <div class="filter-bar" id="filterMicBar" style="margin-bottom: 10px;">
                         <button type="button" class="filter-chip active" data-mic-filter="all">Любой</button>
                         <button type="button" class="filter-chip" data-mic-filter="yes">🎤 Есть</button>
                         <button type="button" class="filter-chip" data-mic-filter="no">🔇 Нет</button>
+                    </div>
+
+                    <span class="filter-section-label">Discord</span>
+                    <div class="filter-bar" id="filterDsBar" style="margin-bottom: 0;">
+                        <button type="button" class="filter-chip active" data-ds-filter="all">Любой</button>
+                        <button type="button" class="filter-chip" data-ds-filter="yes">🎧 Есть</button>
+                        <button type="button" class="filter-chip" data-ds-filter="no">🚫 Нет</button>
                     </div>
 
                     <button type="button" class="filter-reset-btn" onclick="resetFilters()">Сбросить фильтры</button>
@@ -758,31 +765,32 @@
             <h2>Мой профиль</h2>
 
             <div class="card">
+                <label class="field-label" style="margin-top: 0; margin-bottom: 6px;">
+                    Основная роль
+                </label>
+                <div class="role-grid" id="profileRoleGrid" style="margin-bottom: 14px;">
+                    <button type="button" class="role-btn" data-role="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></button>
+                    <button type="button" class="role-btn" data-role="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></button>
+                    <button type="button" class="role-btn" data-role="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></button>
+                    <button type="button" class="role-btn" data-role="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></button>
+                    <button type="button" class="role-btn" data-role="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></button>
+                </div>
+
                 <div class="profile-header">
                     <div class="avatar" id="user-avatar">D</div>
-                    <div>
-                        <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
-                        <div style="font-size: 13px; color: var(--text-muted);" id="user-username">@username</div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <input type="text" id="profileDisplayName" placeholder="Ник" style="margin-top: 0; padding: 6px 8px; font-size: 15px; font-weight: 700; background: transparent; border-color: transparent;" onfocus="this.style.background='#2c2c33'; this.style.borderColor='var(--border)';" onblur="this.style.background='transparent'; this.style.borderColor='transparent';">
+                            <button type="button" class="filter-chip" style="padding:4px 8px; font-size:11px; white-space:nowrap;" onclick="pullTelegramIdentity(true)">Из TG</button>
+                        </div>
+                        <input type="text" id="profileUsername" placeholder="@username" style="margin-top: 4px; padding: 4px 8px; font-size: 13px; color: var(--text-muted); background: transparent; border-color: transparent;" onfocus="this.style.background='#2c2c33'; this.style.borderColor='var(--border)';" onblur="this.style.background='transparent'; this.style.borderColor='transparent';">
                         <div style="margin-top: 4px;" id="user-role-badge"></div>
                     </div>
                 </div>
             </div>
 
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-                    <label class="field-label" style="margin-top: 0;">
-                        Ник в поиске пати<span class="required-star">*</span>
-                    </label>
-                    <button type="button" class="filter-chip" style="padding:4px 10px; font-size:12px;" onclick="pullTelegramIdentity(true)">Из TG</button>
-                </div>
-                <input type="text" id="profileDisplayName" placeholder="Например: Иван или CarryEnjoyer">
-
-                <label class="field-label">
-                    Telegram @username / контакт<span class="required-star">*</span>
-                </label>
-                <input type="text" id="profileUsername" placeholder="Например: @nickname">
-
-                <label class="field-label">
+                <label class="field-label" style="margin-top: 0;">
                     Статус Telegram WebApp
                 </label>
                 <input type="text" id="tgAuto" readonly placeholder="Не удалось определить Telegram">
@@ -802,20 +810,22 @@
                 </label>
                 <input type="text" id="dotaId" inputmode="numeric" placeholder="Например: 123456789" required>
 
-                <label class="field-label">
-                    Discord (ссылка или ник)<span class="required-star">*</span>
-                </label>
-                <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname" required>
+                <div class="toggle-row" style="margin-top: 10px;">
+                    <div>
+                        <div style="font-weight: 500; font-size: 14px;">Discord</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Обязательно указывать, если включено</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="profileHasDiscord" onchange="syncProfileDiscordUI()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
 
-                <label class="field-label">
-                    Основная роль в профиле
-                </label>
-                <div class="role-grid" id="profileRoleGrid">
-                    <button type="button" class="role-btn" data-role="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></button>
-                    <button type="button" class="role-btn" data-role="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></button>
-                    <button type="button" class="role-btn" data-role="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></button>
-                    <button type="button" class="role-btn" data-role="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></button>
-                    <button type="button" class="role-btn" data-role="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></button>
+                <div id="profileDiscordWrap">
+                    <label class="field-label">
+                        Discord (ссылка или ник)<span class="required-star">*</span>
+                    </label>
+                    <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
                 </div>
 
                 <button class="btn-primary" style="margin-top: 18px;" onclick="saveProfile()">Сохранить профиль</button>
@@ -863,8 +873,20 @@
             <label class="field-label">ID Dota 2 (Friend ID)<span class="required-star">*</span></label>
             <input type="text" id="reqDotaId" inputmode="numeric" placeholder="Например: 123456789" required>
 
-            <label class="field-label">Discord (ссылка или ник)<span class="required-star">*</span></label>
-            <input type="text" id="reqDsLink" placeholder="Например: https://discord.gg/... или nickname" required>
+            <div class="toggle-row" style="margin-top: 10px;">
+                <div>
+                    <div style="font-weight: 500; font-size: 14px;">Discord</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Обязательно заполнить, если включено</div>
+                </div>
+                <label class="switch">
+                    <input type="checkbox" id="reqHasDiscord" onchange="syncReqDiscordUI()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div id="reqDiscordWrap">
+                <label class="field-label">Discord (ссылка или ник)<span class="required-star">*</span></label>
+                <input type="text" id="reqDsLink" placeholder="Например: https://discord.gg/... или nickname">
+            </div>
 
             <div style="margin-top: 10px;">
                 <div class="toggle-row">
@@ -1035,10 +1057,22 @@
         }
 
         function syncProfileHeaderIdentity() {
+            const nameEl = document.getElementById('user-name');
+            const userEl = document.getElementById('user-username');
             const nameVal = document.getElementById('profileDisplayName').value.trim() || savedProfile.display_name || autoTgDisplayName || 'Игрок';
             const userVal = normalizeUsername(document.getElementById('profileUsername').value.trim() || savedProfile.tg_username || autoTgUsername) || '@username';
-            document.getElementById('user-name').innerText = nameVal;
-            document.getElementById('user-username').innerText = userVal;
+            if (nameEl) nameEl.innerText = nameVal;
+            if (userEl) userEl.innerText = userVal;
+        }
+
+        function syncProfileDiscordUI() {
+            const enabled = document.getElementById('profileHasDiscord').checked;
+            document.getElementById('profileDiscordWrap').style.display = enabled ? 'block' : 'none';
+        }
+
+        function syncReqDiscordUI() {
+            const enabled = document.getElementById('reqHasDiscord').checked;
+            document.getElementById('reqDiscordWrap').style.display = enabled ? 'block' : 'none';
         }
 
         function getCurrentUserLabel() {
@@ -1094,6 +1128,7 @@
             mmr: '',
             behavior_score: '',
             dota_id: '',
+            has_discord: false,
             discord_link: '',
             role: ''
         });
@@ -1135,7 +1170,10 @@
             document.getElementById('userMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null && savedProfile.mmr !== undefined ? savedProfile.mmr : '';
             document.getElementById('behaviorScore').value = savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null && savedProfile.behavior_score !== undefined ? savedProfile.behavior_score : '';
             document.getElementById('dotaId').value = savedProfile.dota_id || '';
+            const hasDs = Boolean(savedProfile.has_discord || (savedProfile.discord_link && String(savedProfile.discord_link).trim()));
+            document.getElementById('profileHasDiscord').checked = hasDs;
             document.getElementById('dsLink').value = savedProfile.discord_link || '';
+            syncProfileDiscordUI();
             selectedProfileRole = savedProfile.role ? String(savedProfile.role) : '';
             syncProfileRoleUI();
             syncProfileHeaderIdentity();
@@ -1191,6 +1229,7 @@
 
         let selectedPositionsFilter = new Set();
         let micFilter = 'all';
+        let dsFilter = 'all';
 
         const filterMmrMinEl = document.getElementById('filterMmrMin');
         const filterMmrMaxEl = document.getElementById('filterMmrMax');
@@ -1235,9 +1274,19 @@
             });
         });
 
+        const dsFilterChips = document.querySelectorAll('[data-ds-filter]');
+        dsFilterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                dsFilter = chip.getAttribute('data-ds-filter');
+                syncFilterUI();
+                renderPlayers();
+            });
+        });
+
         function resetFilters() {
             selectedPositionsFilter.clear();
             micFilter = 'all';
+            dsFilter = 'all';
             filterMmrMinEl.value = '';
             filterMmrMaxEl.value = '';
             filterBehaviorMinEl.value = '';
@@ -1261,6 +1310,9 @@
 
             micFilterChips.forEach(chip => {
                 chip.classList.toggle('active', chip.getAttribute('data-mic-filter') === micFilter);
+            });
+            dsFilterChips.forEach(chip => {
+                chip.classList.toggle('active', chip.getAttribute('data-ds-filter') === dsFilter);
             });
 
             const mmrMin = parseOptionalNumber(filterMmrMinEl.value);
@@ -1287,6 +1339,10 @@
             if (micFilter !== 'all') {
                 activeCount += 1;
                 parts.push('Микро: ' + (micFilter === 'yes' ? 'есть' : 'нет'));
+            }
+            if (dsFilter !== 'all') {
+                activeCount += 1;
+                parts.push('Discord: ' + (dsFilter === 'yes' ? 'есть' : 'нет'));
             }
 
             const countEl = document.getElementById('filtersCount');
@@ -1363,11 +1419,15 @@
                 const matchMmrMax = mmrMax === null || (Number.isFinite(mmr) && mmr <= mmrMax);
                 const matchBehavior = behaviorMin === null
                     || (Number.isFinite(behavior) && behavior >= behaviorMin);
+                const hasDs = Boolean(p.has_discord || (p.discord_link && String(p.discord_link).trim()));
                 const matchMic = micFilter === 'all'
                     || (micFilter === 'yes' && Boolean(p.mic))
                     || (micFilter === 'no' && !p.mic);
+                const matchDs = dsFilter === 'all'
+                    || (dsFilter === 'yes' && hasDs)
+                    || (dsFilter === 'no' && !hasDs);
 
-                return matchPos && matchMmrMin && matchMmrMax && matchBehavior && matchMic;
+                return matchPos && matchMmrMin && matchMmrMax && matchBehavior && matchMic && matchDs;
             });
 
             filtered.sort((a, b) => {
@@ -1398,7 +1458,7 @@
                     }),
                     `<span class="badge">⭐ Поряда: ${escapeHtml(p.behavior_score)}</span>`,
                     `<span class="badge">${p.mic ? '🎤 Есть микро' : '🔇 Без микро'}</span>`,
-                    `<span class="badge">🎧 DS: ${escapeHtml(p.discord_link || '—')}</span>`
+                    `<span class="badge">${(p.has_discord || p.discord_link) ? '🎧 DS: ' + escapeHtml(p.discord_link || 'есть') : '🚫 Без DS'}</span>`
                 ];
 
                 const dotaIdHtml = p.dota_id
@@ -1414,7 +1474,7 @@
                            <button class="btn-secondary" style="padding: 10px; font-size: 14px;" onclick="openCreateModal()">Изменить</button>
                            <button class="btn-danger" onclick="deleteMyRequest()">Удалить</button>
                        </div>`
-                    : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="showToast('Напиши игроку в TG или Discord')">Позвать в пати</button>`;
+                    : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="inviteToParty('${escapeHtml(p.owner_key || p.user_id || '')}')">Позвать в пати</button>`;
 
                 return `
                     <div class="card ${isMine ? 'my-request-card' : ''}">
@@ -1445,7 +1505,12 @@
             document.getElementById('reqMmr').value = myReq ? myReq.mmr : (savedProfile.mmr !== '' && savedProfile.mmr !== null && savedProfile.mmr !== undefined ? savedProfile.mmr : '');
             document.getElementById('reqBehavior').value = myReq ? myReq.behavior_score : (savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null && savedProfile.behavior_score !== undefined ? savedProfile.behavior_score : '');
             document.getElementById('reqDotaId').value = myReq ? myReq.dota_id : (savedProfile.dota_id || '');
-            document.getElementById('reqDsLink').value = myReq ? myReq.discord_link : (savedProfile.discord_link || '');
+            const reqHasDs = myReq
+                ? Boolean(myReq.has_discord || (myReq.discord_link && String(myReq.discord_link).trim()))
+                : Boolean(savedProfile.has_discord || (savedProfile.discord_link && String(savedProfile.discord_link).trim()));
+            document.getElementById('reqHasDiscord').checked = reqHasDs;
+            document.getElementById('reqDsLink').value = myReq ? (myReq.discord_link || '') : (savedProfile.discord_link || '');
+            syncReqDiscordUI();
 
             const fallbackPositions = savedProfile.role ? [String(savedProfile.role)] : [];
             const activePositions = new Set(
@@ -1509,8 +1574,9 @@
                 notifyAlert('Укажи ID Dota 2!');
                 return;
             }
-            if (dsLinkRaw === '') {
-                notifyAlert('Укажи Discord (обязательное поле)!');
+            const hasDiscordReq = document.getElementById('reqHasDiscord').checked;
+            if (hasDiscordReq && dsLinkRaw === '') {
+                notifyAlert('Укажи Discord (обязательно, раз включён тумблер)!');
                 return;
             }
 
@@ -1524,7 +1590,8 @@
                 behavior_score: Number(behaviorRaw),
                 dota_id: dotaIdRaw,
                 mic: document.getElementById('reqHasMic').checked,
-                discord_link: dsLinkRaw,
+                has_discord: hasDiscordReq,
+                discord_link: hasDiscordReq ? dsLinkRaw : '',
                 comment: document.getElementById('reqComment').value.trim(),
                 save_to_profile: false
             };
@@ -1596,8 +1663,9 @@
                 notifyAlert('Укажи ID Dota 2 (обязательное поле)!');
                 return;
             }
-            if (dsLinkRaw === '') {
-                notifyAlert('Укажи Discord (обязательное поле)!');
+            const hasDiscordProf = document.getElementById('profileHasDiscord').checked;
+            if (hasDiscordProf && dsLinkRaw === '') {
+                notifyAlert('Укажи Discord (обязательно, раз включён тумблер)!');
                 return;
             }
 
@@ -1613,7 +1681,8 @@
                 mmr: Number(mmrRaw),
                 behavior_score: Number(behaviorRaw),
                 dota_id: dotaIdRaw,
-                discord_link: dsLinkRaw,
+                has_discord: hasDiscordProf,
+                discord_link: hasDiscordProf ? dsLinkRaw : '',
                 role: selectedProfileRole || null
             };
 
@@ -1623,6 +1692,7 @@
                 mmr: payload.mmr,
                 behavior_score: payload.behavior_score,
                 dota_id: payload.dota_id,
+                has_discord: hasDiscordProf,
                 discord_link: payload.discord_link,
                 role: selectedProfileRole
             };
@@ -1651,6 +1721,29 @@
         if (urlParams.get('action') === 'edit') {
             startApp();
             setTimeout(openCreateModal, 200);
+        }
+
+        async function inviteToParty(targetOwnerKey) {
+            if (!targetOwnerKey) {
+                showToast('Не удалось определить автора заявки');
+                return;
+            }
+            const senderUsername = normalizeUsername(document.getElementById('profileUsername').value.trim() || savedProfile.tg_username || autoTgUsername) || currentUserLabel;
+            try {
+                const resp = await fetch(`${API_BASE_URL}/api/requests/${encodeURIComponent(targetOwnerKey)}/invite`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        from_user_id: currentUserKey,
+                        from_tg_chat_id: autoTgNumericId,
+                        from_username: senderUsername
+                    })
+                });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                showToast('Приглашение отправлено в бот!');
+            } catch (e) {
+                notifyAlert('Не удалось отправить приглашение: проверь сервер и API_BASE_URL.');
+            }
         }
 
         // Обновляем оставшееся время и список раз в 30 сек
