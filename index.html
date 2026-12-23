@@ -14,6 +14,7 @@
             --accent: #e74c3c;
             --accent-hover: #c0392b;
             --border: #2c2c33;
+            --success: #2ecc71;
         }
 
         * {
@@ -28,6 +29,30 @@
             background-color: var(--bg-color);
             color: var(--text-main);
             padding-bottom: 84px;
+        }
+
+        /* Уведомление сверху (Toast) */
+        .toast-banner {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background-color: var(--success);
+            color: #0b1f13;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 22px;
+            border-radius: 999px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.28s ease, opacity 0.28s ease;
+        }
+
+        .toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
         }
 
         .container {
@@ -95,6 +120,13 @@
             padding: 3px 8px;
             border-radius: 6px;
             margin-bottom: 10px;
+        }
+
+        .my-card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
         }
 
         /* Позиции в модалке */
@@ -263,6 +295,22 @@
             background-color: #3a3a42;
         }
 
+        .btn-danger {
+            width: 100%;
+            background-color: rgba(231, 76, 60, 0.14);
+            color: #ff6b5b;
+            border: 1px solid rgba(231, 76, 60, 0.5);
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-danger:active {
+            background-color: rgba(231, 76, 60, 0.28);
+        }
+
         .modal-actions {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -283,8 +331,8 @@
         }
 
         input[readonly] {
-            opacity: 0.85;
-            color: #c7c7cc;
+            opacity: 0.9;
+            color: #e5e5ea;
         }
 
         .field-label {
@@ -370,6 +418,14 @@
             justify-content: center;
             font-size: 24px;
             font-weight: bold;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .badge {
@@ -450,6 +506,9 @@
 </head>
 <body>
 
+    <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ ВВЕРХУ -->
+    <div id="toastBanner" class="toast-banner">Готово</div>
+
     <div class="container">
 
         <!-- ВКЛАДКА 1: ПОИСК ПАТИ -->
@@ -519,7 +578,7 @@
                 <label class="field-label" style="margin-top: 0;">
                     Telegram (подтягивается автоматически)<span class="required-star">*</span>
                 </label>
-                <input type="text" id="tgAuto" readonly placeholder="Не указан @username в Telegram">
+                <input type="text" id="tgAuto" readonly placeholder="Не удалось определить Telegram">
 
                 <label class="field-label">
                     Твой MMR<span class="required-star">*</span>
@@ -656,30 +715,87 @@
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
 
         const STORAGE_PROFILE_KEY = 'dota_pf_profile_v1';
         const STORAGE_MY_REQUEST_KEY = 'dota_pf_my_request_v1';
 
-        let autoTgUsername = '';
-        let autoTgId = '';
-
-        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            const user = tg.initDataUnsafe.user;
-            autoTgId = user.id || '';
-            autoTgUsername = user.username ? '@' + user.username : '';
-
-            document.getElementById('user-name').innerText = user.first_name || 'Игрок';
-            document.getElementById('user-username').innerText = autoTgUsername || ('ID: ' + autoTgId);
-            document.getElementById('user-avatar').innerText = (user.first_name || 'D')[0].toUpperCase();
-            document.getElementById('tgAuto').value = autoTgUsername ? `${autoTgUsername} (https://t.me/${user.username})` : `tg://user?id=${autoTgId}`;
-        } else {
-            document.getElementById('tgAuto').value = 'Открой через Telegram для автозаполнения';
+        let toastTimer = null;
+        function showToast(text = 'Готово') {
+            const el = document.getElementById('toastBanner');
+            el.textContent = text;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+            }, 3000);
         }
 
+        // Надёжное извлечение данных пользователя Telegram (initDataUnsafe, initData и URL hash)
+        function getTelegramUser() {
+            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                return tg.initDataUnsafe.user;
+            }
+            const sources = [];
+            if (tg && tg.initData) sources.push(tg.initData);
+            if (window.location.hash && window.location.hash.includes('tgWebAppData=')) {
+                const hashParams = new URLSearchParams(window.location.hash.slice(1));
+                const rawData = hashParams.get('tgWebAppData');
+                if (rawData) sources.push(rawData);
+            }
+            for (const raw of sources) {
+                try {
+                    const params = new URLSearchParams(raw);
+                    const userJson = params.get('user');
+                    if (userJson) {
+                        return JSON.parse(userJson);
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        let autoTgUsername = '';
+        let autoTgId = '';
+        let autoTgDisplayName = 'Игрок';
+
+        function applyTelegramUserToUI() {
+            const user = getTelegramUser();
+            if (user) {
+                autoTgId = user.id ? String(user.id) : '';
+                autoTgUsername = user.username ? '@' + user.username : '';
+
+                const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
+                autoTgDisplayName = fullName || autoTgUsername || ('ID: ' + autoTgId);
+
+                document.getElementById('user-name').innerText = autoTgDisplayName;
+                document.getElementById('user-username').innerText = autoTgUsername || ('ID: ' + autoTgId);
+
+                const avatarEl = document.getElementById('user-avatar');
+                if (user.photo_url) {
+                    avatarEl.innerHTML = `<img src="${user.photo_url}" alt="Avatar">`;
+                } else {
+                    const initial = (user.first_name || user.username || 'D')[0].toUpperCase();
+                    avatarEl.innerText = initial;
+                }
+
+                const tgFieldValue = autoTgUsername
+                    ? `${autoTgUsername} (https://t.me/${user.username})`
+                    : `tg://user?id=${autoTgId}`;
+                document.getElementById('tgAuto').value = tgFieldValue;
+            } else {
+                document.getElementById('tgAuto').value = 'Открой приложение через Telegram';
+            }
+        }
+
+        applyTelegramUserToUI();
+
         const currentUserKey = autoTgId ? `id:${autoTgId}` : (autoTgUsername || 'local_me');
-        const currentUserLabel = autoTgUsername || (autoTgId ? `id:${autoTgId}` : 'Вы');
+        const currentUserLabel = autoTgUsername || autoTgDisplayName || 'Вы';
 
         // Локальное состояние профиля и pending-заявки
         let savedProfile = loadJson(STORAGE_PROFILE_KEY, {
@@ -909,6 +1025,15 @@
             return list;
         }
 
+        function deleteMyRequest() {
+            myLocalRequest = null;
+            try {
+                localStorage.removeItem(STORAGE_MY_REQUEST_KEY);
+            } catch (e) {}
+            renderPlayers();
+            showToast('Заявка удалена');
+        }
+
         function renderPlayers() {
             const list = document.getElementById('playersList');
             const mmrMin = parseOptionalNumber(filterMmrMinEl.value);
@@ -938,7 +1063,6 @@
             }
 
             list.innerHTML = filtered.map(p => {
-                // Пометка и обводка отображаются ТОЛЬКО для самого владельца заявки
                 const isMine = p.owner_key === currentUserKey;
 
                 const badges = [
@@ -951,6 +1075,13 @@
                     `<span class="badge">${p.discord ? '🎧 Discord' : '❌ Без ДС'}</span>`
                 ];
 
+                const actionHtml = isMine
+                    ? `<div class="my-card-actions">
+                           <button class="btn-secondary" style="padding: 10px; font-size: 14px;" onclick="openCreateModal()">Изменить</button>
+                           <button class="btn-danger" onclick="deleteMyRequest()">Удалить</button>
+                       </div>`
+                    : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="showToast('Приглашение отправлено')">Позвать в пати</button>`;
+
                 return `
                     <div class="card ${isMine ? 'my-request-card' : ''}">
                         ${isMine ? '<div class="my-request-label">Твоя заявка:</div>' : ''}
@@ -960,10 +1091,7 @@
                         </div>
                         <div style="margin: 8px 0;">${badges.join('')}</div>
                         <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">${escapeHtml(p.comment || 'Без комментария')}</p>
-                        ${isMine
-                            ? `<button class="btn-secondary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="openCreateModal()">Изменить заявку</button>`
-                            : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="tg.showAlert('Приглашение отправлено ${escapeHtml(p.username)}!')">Позвать в пати</button>`
-                        }
+                        ${actionHtml}
                     </div>
                 `;
             }).join('');
@@ -976,7 +1104,6 @@
             navEl.classList.add('active');
         }
 
-        // Открытие модалки создания заявки с автоподстановкой из профиля
         function openCreateModal() {
             document.getElementById('reqMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null ? savedProfile.mmr : '';
             document.getElementById('reqBehavior').value = savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null ? savedProfile.behavior_score : '';
@@ -985,7 +1112,6 @@
             document.getElementById('reqDsLink').value = savedProfile.discord_link || '';
             syncReqDsField();
 
-            // Если уже есть активная заявка — подставим выбранные позиции и коммент
             const activePositions = new Set(myLocalRequest ? myLocalRequest.positions : []);
             document.querySelectorAll('#modalPositions .pos-btn').forEach(btn => {
                 btn.classList.toggle('active', activePositions.has(btn.getAttribute('data-pos')));
@@ -1009,12 +1135,20 @@
             return missingMmr || missingBehavior || missingFriendId || missingDiscord;
         }
 
+        function notifyAlert(msg) {
+            if (tg && typeof tg.showAlert === 'function') {
+                tg.showAlert(msg);
+            } else {
+                alert(msg);
+            }
+        }
+
         function submitCreateRequest() {
             const selectedPositions = Array.from(document.querySelectorAll('#modalPositions .pos-btn.active'))
                 .map(btn => btn.getAttribute('data-pos'));
 
             if (selectedPositions.length === 0) {
-                tg.showAlert('Выбери хотя бы одну позицию!');
+                notifyAlert('Выбери хотя бы одну позицию!');
                 return;
             }
 
@@ -1025,15 +1159,15 @@
             const dsLinkRaw = dsEnabled ? document.getElementById('reqDsLink').value.trim() : '';
 
             if (mmrRaw === '' || isNaN(Number(mmrRaw)) || Number(mmrRaw) < 0) {
-                tg.showAlert('Укажи корректный MMR!');
+                notifyAlert('Укажи корректный MMR!');
                 return;
             }
             if (behaviorRaw === '' || isNaN(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
-                tg.showAlert('Укажи порядочность от 0 до 12000!');
+                notifyAlert('Укажи порядочность от 0 до 12000!');
                 return;
             }
             if (friendIdRaw === '') {
-                tg.showAlert('Укажи Friend ID (Steam / Dota 2)!');
+                notifyAlert('Укажи Friend ID (Steam / Dota 2)!');
                 return;
             }
 
@@ -1054,7 +1188,6 @@
 
             closeCreateModal();
 
-            // Если в профиле не хватает этих данных — спрашиваем отдельным окошком [Да / Нет]
             if (isProfileMissingData(pendingRequestPayload)) {
                 document.getElementById('saveProfilePromptModal').classList.add('open');
             } else {
@@ -1080,17 +1213,14 @@
                 applyProfileToUI();
             }
 
-            // Сохраняем локально, чтобы в "Поиск пати" сразу показать её в обводке с подписью "Твоя заявка:"
+            // Сохраняем локально, чтобы сразу показать заявку в обводке с подписью "Твоя заявка:"
+            // НЕ вызываем tg.sendData(), чтобы Telegram НЕ закрывал Mini App и не писал в чат о передаче данных
             myLocalRequest = { ...pendingRequestPayload };
             saveJson(STORAGE_MY_REQUEST_KEY, myLocalRequest);
             renderPlayers();
 
-            // Отправляем в бота (приходит ко всем, без приватной пометки)
-            const dataToSend = { ...pendingRequestPayload };
-            delete dataToSend.owner_key;
-            tg.sendData(JSON.stringify(dataToSend));
-
             pendingRequestPayload = null;
+            showToast('Готово');
         }
 
         function saveProfile() {
@@ -1101,15 +1231,15 @@
             const dsLinkRaw = dsEnabled ? document.getElementById('dsLink').value.trim() : '';
 
             if (mmrRaw === '' || isNaN(Number(mmrRaw)) || Number(mmrRaw) < 0) {
-                tg.showAlert('Укажи корректный MMR (обязательное поле)!');
+                notifyAlert('Укажи корректный MMR (обязательное поле)!');
                 return;
             }
             if (behaviorRaw === '' || isNaN(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
-                tg.showAlert('Укажи порядочность от 0 до 12000 (обязательное поле)!');
+                notifyAlert('Укажи порядочность от 0 до 12000 (обязательное поле)!');
                 return;
             }
             if (friendIdRaw === '') {
-                tg.showAlert('Укажи Friend ID (Steam / Dota 2)!');
+                notifyAlert('Укажи Friend ID (Steam / Dota 2)!');
                 return;
             }
 
@@ -1122,22 +1252,7 @@
             };
             saveJson(STORAGE_PROFILE_KEY, savedProfile);
 
-            const data = {
-                type: 'profile',
-                telegram: {
-                    username: autoTgUsername,
-                    id: autoTgId
-                },
-                mmr: savedProfile.mmr,
-                behavior_score: savedProfile.behavior_score,
-                friend_id: savedProfile.friend_id,
-                discord: {
-                    enabled: dsEnabled,
-                    link: dsLinkRaw
-                }
-            };
-
-            tg.sendData(JSON.stringify(data));
+            showToast('Готово');
         }
 
         renderPlayers();
