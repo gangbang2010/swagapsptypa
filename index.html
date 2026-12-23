@@ -256,6 +256,42 @@
             color: var(--text-muted);
             font-size: 14px;
         }
+        .contacts-toggles {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.contact-toggle-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #2c2c33;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    flex: 1 1 160px;
+}
+
+.contact-icon {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.contact-fields {
+    margin-top: 12px;
+}
+
+.contact-field {
+    display: none;
+    margin-top: 10px;
+}
+
+.contact-field.visible {
+    display: block;
+}
     </style>
 </head>
 <body>
@@ -328,28 +364,63 @@
 
         <!-- ВКЛАДКА 3: МОЙ ПРОФИЛЬ -->
         <div id="tab-profile" class="tab-content">
-            <h2>Мой профиль</h2>
+    <h2>Мой профиль</h2>
 
-            <div class="card">
-                <div class="profile-header">
-                    <div class="avatar" id="user-avatar">D</div>
-                    <div>
-                        <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
-                        <div style="font-size: 13px; color: var(--text-muted);" id="user-username">@username</div>
-                    </div>
+    <div class="card">
+        <div class="profile-header">
+            <div class="avatar" id="user-avatar">D</div>
+            <div>
+                <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
+                <div style="font-size: 13px; color: var(--text-muted);" id="user-username">@username</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <label style="font-size: 14px; color: var(--text-muted);">Твой MMR</label>
+        <input type="number" id="userMmr" placeholder="Например: 3500" value="3500">
+
+        <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">Friend ID (Steam / Dota 2)</label>
+        <input type="text" id="friendId" placeholder="Например: 123456789">
+
+        <div style="margin-top: 16px;">
+            <label style="font-size: 14px; color: var(--text-muted);">Связь для пати</label>
+            <div class="contacts-toggles">
+                <div class="contact-toggle-item">
+                    <span class="contact-icon" title="Telegram">✈️</span>
+                    <span style="font-size: 13px; font-weight: 600;">ТГ</span>
+                    <label class="switch" style="margin-left: auto;">
+                        <input type="checkbox" id="toggleTg">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="contact-toggle-item">
+                    <span class="contact-icon" title="Discord">🎧</span>
+                    <span style="font-size: 13px; font-weight: 600;">ДС</span>
+                    <label class="switch" style="margin-left: auto;">
+                        <input type="checkbox" id="toggleDs">
+                        <span class="slider"></span>
+                    </label>
                 </div>
             </div>
 
-            <div class="card">
-                <label style="font-size: 14px; color: var(--text-muted);">Твой MMR</label>
-                <input type="number" id="userMmr" placeholder="Например: 3500" value="3500">
+            <div class="contact-fields">
+                <div id="tgField" class="contact-field">
+                    <label style="font-size: 13px; color: var(--text-muted);">Ссылка или @username в Telegram</label>
+                    <input type="text" id="tgLink" placeholder="Например: https://t.me/nickname или @nickname">
+                </div>
 
-                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">Friend ID (Steam / Dota 2)</label>
-                <input type="text" id="friendId" placeholder="Например: 123456789">
-
-                <button class="btn-primary" style="margin-top: 16px;" onclick="saveProfile()">Сохранить профиль</button>
+                <div id="dsField" class="contact-field">
+                    <label style="font-size: 13px; color: var(--text-muted);">Ссылка или ник в Discord</label>
+                    <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
+                </div>
             </div>
         </div>
+
+        <button class="btn-primary" style="margin-top: 18px;" onclick="saveProfile()">Сохранить профиль</button>
+    </div>
+</div>
 
     </div>
 
