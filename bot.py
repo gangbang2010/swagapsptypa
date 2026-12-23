@@ -47,7 +47,7 @@ async def handle_web_app_data(message: types.Message):
         comment = data.get("comment") or "Без комментария"
 
         await message.answer(
-            f"<b>✅ Твоя заявка обновлена!</b>\n"
+            f"<b>✅ Твоя заявка обновлена!</b>\n\n"
             f"🎯 Позиции: {positions}\n"
             f"🎤 Микрофон: {mic}\n"
             f"🎧 Discord: {ds}\n"
@@ -56,6 +56,18 @@ async def handle_web_app_data(message: types.Message):
         )
 
     elif data.get("type") == "profile":
+        mmr = data.get("mmr")
+        behavior = data.get("behavior_score")
+        friend_id = (data.get("friend_id") or "").strip()
+
+        if mmr is None or behavior is None or not friend_id:
+            await message.answer(
+                "<b>⚠️ Не все обязательные поля заполнены!</b>\n"
+                "Укажи MMR, порядочность (0–12000) и Friend ID.",
+                parse_mode="HTML"
+            )
+            return
+
         # Гарантированно сохраняем актуальный Telegram пользователя из самого апдейта
         data["telegram"] = {
             "id": user_id,
@@ -63,18 +75,15 @@ async def handle_web_app_data(message: types.Message):
         }
         users_db[user_id]["profile"] = data
 
-        behavior = data.get("behavior_score")
-        behavior_text = str(behavior) if behavior is not None else "не указана"
-
         ds_info = data.get("discord", {})
         ds_text = (ds_info.get("link") or "не указан") if ds_info.get("enabled") else "не указан"
 
         await message.answer(
-            f"<b>👤 Профиль сохранен!</b>\n"
+            f"<b>👤 Профиль сохранен!</b>\n\n"
             f"✈️ Telegram: {tg_username}\n"
-            f"🏆 MMR: {data.get('mmr')}\n"
-            f"⭐ Порядочность: {behavior_text}\n"
-            f"🆔 Friend ID: {data.get('friend_id') or 'не указан'}\n"
+            f"🏆 MMR: {mmr}\n"
+            f"⭐ Порядочность: {behavior}\n"
+            f"🆔 Friend ID: {friend_id}\n"
             f"🎧 Discord: {ds_text}",
             parse_mode="HTML"
         )

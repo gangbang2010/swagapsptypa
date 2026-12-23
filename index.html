@@ -110,6 +110,29 @@
             color: #ffffff;
         }
 
+        .filter-range-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .filter-input {
+            width: 100%;
+            background: #2c2c33;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 9px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+            margin-top: 0 !important;
+        }
+
+        .filter-input:focus {
+            border-color: var(--accent);
+        }
+
         .filter-hint {
             font-size: 12px;
             color: var(--text-muted);
@@ -295,6 +318,12 @@
             font-size: 14px;
         }
 
+        .required-star {
+            color: var(--accent);
+            margin-left: 3px;
+            font-weight: 700;
+        }
+
         .optional-tag {
             font-size: 11px;
             color: #6f6f77;
@@ -368,6 +397,17 @@
                     <button type="button" class="filter-chip" data-pos-filter="5">Pos 5</button>
                 </div>
 
+                <span class="filter-section-label">MMR (от и до)</span>
+                <div class="filter-range-row">
+                    <input type="number" id="filterMmrMin" class="filter-input" min="0" placeholder="От (напр. 3000)">
+                    <input type="number" id="filterMmrMax" class="filter-input" min="0" placeholder="До (напр. 5000)">
+                </div>
+
+                <span class="filter-section-label">Порядочность (только от)</span>
+                <div style="margin-bottom: 12px;">
+                    <input type="number" id="filterBehaviorMin" class="filter-input" min="0" max="12000" placeholder="От (напр. 10000)">
+                </div>
+
                 <span class="filter-section-label">Микрофон</span>
                 <div class="filter-bar" id="filterMicBar" style="margin-bottom: 10px;">
                     <button type="button" class="filter-chip active" data-mic-filter="all">Любой</button>
@@ -403,22 +443,30 @@
             </div>
 
             <div class="card">
-                <label style="font-size: 14px; color: var(--text-muted);">Telegram (подтягивается автоматически)</label>
+                <label style="font-size: 14px; color: var(--text-muted);">
+                    Telegram (подтягивается автоматически)<span class="required-star">*</span>
+                </label>
                 <input type="text" id="tgAuto" readonly placeholder="Не указан @username в Telegram">
 
-                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">Твой MMR</label>
-                <input type="number" id="userMmr" placeholder="Например: 3500" value="3500">
+                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">
+                    Твой MMR<span class="required-star">*</span>
+                </label>
+                <input type="number" id="userMmr" min="0" placeholder="Например: 3500" required>
 
                 <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">
-                    Порядочность <span class="optional-tag">(необязательно, 0–12000)</span>
+                    Порядочность (0–12000)<span class="required-star">*</span>
                 </label>
-                <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500">
+                <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500" required>
 
-                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">Friend ID (Steam / Dota 2)</label>
-                <input type="text" id="friendId" placeholder="Например: 123456789">
+                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">
+                    Friend ID (Steam / Dota 2)<span class="required-star">*</span>
+                </label>
+                <input type="text" id="friendId" placeholder="Например: 123456789" required>
 
                 <div style="margin-top: 14px;">
-                    <label style="font-size: 14px; color: var(--text-muted);">Discord для связи</label>
+                    <label style="font-size: 14px; color: var(--text-muted);">
+                        Discord для связи <span class="optional-tag">(необязательно)</span>
+                    </label>
                     <div class="contact-toggle-item">
                         <span class="contact-icon" title="Discord">🎧</span>
                         <span style="font-size: 13px; font-weight: 600;">Есть Discord</span>
@@ -514,7 +562,7 @@
             {
                 username: '@rubick_enjoy',
                 mmr: 3900,
-                behavior_score: null,
+                behavior_score: 8500,
                 positions: ['4', '5'],
                 mic: true,
                 discord: false,
@@ -543,6 +591,14 @@
         let selectedPositionsFilter = new Set(); // пустой = Все
         let micFilter = 'all'; // 'all' | 'yes' | 'no'
         let dsFilter = 'all';  // 'all' | 'yes' | 'no'
+
+        const filterMmrMinEl = document.getElementById('filterMmrMin');
+        const filterMmrMaxEl = document.getElementById('filterMmrMax');
+        const filterBehaviorMinEl = document.getElementById('filterBehaviorMin');
+
+        filterMmrMinEl.addEventListener('input', () => { syncFilterUI(); renderPlayers(); });
+        filterMmrMaxEl.addEventListener('input', () => { syncFilterUI(); renderPlayers(); });
+        filterBehaviorMinEl.addEventListener('input', () => { syncFilterUI(); renderPlayers(); });
 
         const posFilterChips = document.querySelectorAll('[data-pos-filter]');
         posFilterChips.forEach(chip => {
@@ -580,6 +636,13 @@
             });
         });
 
+        function parseOptionalNumber(raw) {
+            const trimmed = raw.trim();
+            if (trimmed === '') return null;
+            const num = Number(trimmed);
+            return Number.isFinite(num) ? num : null;
+        }
+
         function syncFilterUI() {
             const isAllPos = selectedPositionsFilter.size === 0;
             posFilterChips.forEach(chip => {
@@ -595,9 +658,21 @@
                 chip.classList.toggle('active', chip.getAttribute('data-ds-filter') === dsFilter);
             });
 
+            const mmrMin = parseOptionalNumber(filterMmrMinEl.value);
+            const mmrMax = parseOptionalNumber(filterMmrMaxEl.value);
+            const behaviorMin = parseOptionalNumber(filterBehaviorMinEl.value);
+
             const parts = [];
             if (!isAllPos) {
                 parts.push('Pos ' + Array.from(selectedPositionsFilter).sort().join(', '));
+            }
+            if (mmrMin !== null || mmrMax !== null) {
+                const from = mmrMin !== null ? mmrMin : '0';
+                const to = mmrMax !== null ? mmrMax : '∞';
+                parts.push(`MMR: ${from}–${to}`);
+            }
+            if (behaviorMin !== null) {
+                parts.push(`Поряда от ${behaviorMin}`);
             }
             if (micFilter !== 'all') {
                 parts.push('Микро: ' + (micFilter === 'yes' ? 'есть' : 'нет'));
@@ -613,10 +688,17 @@
 
         function renderPlayers() {
             const list = document.getElementById('playersList');
+            const mmrMin = parseOptionalNumber(filterMmrMinEl.value);
+            const mmrMax = parseOptionalNumber(filterMmrMaxEl.value);
+            const behaviorMin = parseOptionalNumber(filterBehaviorMinEl.value);
 
             const filtered = players.filter(p => {
                 const matchPos = selectedPositionsFilter.size === 0
                     || p.positions.some(pos => selectedPositionsFilter.has(pos));
+                const matchMmrMin = mmrMin === null || p.mmr >= mmrMin;
+                const matchMmrMax = mmrMax === null || p.mmr <= mmrMax;
+                const matchBehavior = behaviorMin === null
+                    || (p.behavior_score !== null && p.behavior_score !== undefined && p.behavior_score >= behaviorMin);
                 const matchMic = micFilter === 'all'
                     || (micFilter === 'yes' && p.mic)
                     || (micFilter === 'no' && !p.mic);
@@ -624,7 +706,7 @@
                     || (dsFilter === 'yes' && p.discord)
                     || (dsFilter === 'no' && !p.discord);
 
-                return matchPos && matchMic && matchDs;
+                return matchPos && matchMmrMin && matchMmrMax && matchBehavior && matchMic && matchDs;
             });
 
             if (filtered.length === 0) {
@@ -638,13 +720,10 @@
                         const isMatch = selectedPositionsFilter.has(pos);
                         return `<span class="badge ${isMatch ? 'pos-match' : ''}">${posNames[pos] || 'Pos ' + pos}</span>`;
                     }),
+                    `<span class="badge">⭐ Поряда: ${p.behavior_score}</span>`,
                     `<span class="badge">${p.mic ? '🎤 Есть микро' : '🔇 Без микро'}</span>`,
                     `<span class="badge">${p.discord ? '🎧 Discord' : '❌ Без ДС'}</span>`
                 ];
-
-                if (p.behavior_score !== null && p.behavior_score !== undefined && p.behavior_score !== '') {
-                    badges.push(`<span class="badge">⭐ Поряда: ${p.behavior_score}</span>`);
-                }
 
                 return `
                     <div class="card">
@@ -688,8 +767,25 @@
         }
 
         function saveProfile() {
-            const dsEnabled = toggleDs.checked;
+            const mmrRaw = document.getElementById('userMmr').value.trim();
             const behaviorRaw = document.getElementById('behaviorScore').value.trim();
+            const friendIdRaw = document.getElementById('friendId').value.trim();
+            const dsEnabled = toggleDs.checked;
+
+            if (mmrRaw === '' || isNaN(Number(mmrRaw)) || Number(mmrRaw) < 0) {
+                tg.showAlert('Укажи корректный MMR (обязательное поле)!');
+                return;
+            }
+
+            if (behaviorRaw === '' || isNaN(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
+                tg.showAlert('Укажи порядочность от 0 до 12000 (обязательное поле)!');
+                return;
+            }
+
+            if (friendIdRaw === '') {
+                tg.showAlert('Укажи Friend ID (Steam / Dota 2)!');
+                return;
+            }
 
             const data = {
                 type: 'profile',
@@ -697,9 +793,9 @@
                     username: autoTgUsername,
                     id: autoTgId
                 },
-                mmr: document.getElementById('userMmr').value,
-                behavior_score: behaviorRaw === '' ? null : Number(behaviorRaw),
-                friend_id: document.getElementById('friendId').value,
+                mmr: Number(mmrRaw),
+                behavior_score: Number(behaviorRaw),
+                friend_id: friendIdRaw,
                 discord: {
                     enabled: dsEnabled,
                     link: dsEnabled ? document.getElementById('dsLink').value.trim() : ''
