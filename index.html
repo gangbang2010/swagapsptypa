@@ -765,35 +765,28 @@
             <h2>Мой профиль</h2>
 
             <div class="card">
-                <label class="field-label" style="margin-top: 0; margin-bottom: 6px;">
+                <div class="profile-header">
+                    <div class="avatar" id="user-avatar">D</div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
+                        <div style="font-size: 13px; color: var(--text-muted);" id="user-username">Загрузка Telegram-профиля…</div>
+                        <div style="margin-top: 4px;" id="user-role-badge"></div>
+                    </div>
+                </div>
+                <button type="button" class="btn-secondary" style="margin-top: 14px; padding: 10px; font-size: 14px;" onclick="openEditIdentityModal()">Изменить</button>
+            </div>
+
+            <div class="card">
+                <label class="field-label" style="margin-top: 0;">
                     Основная роль
                 </label>
-                <div class="role-grid" id="profileRoleGrid" style="margin-bottom: 14px;">
+                <div class="role-grid" id="profileRoleGrid">
                     <button type="button" class="role-btn" data-role="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></button>
                     <button type="button" class="role-btn" data-role="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></button>
                     <button type="button" class="role-btn" data-role="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></button>
                     <button type="button" class="role-btn" data-role="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></button>
                     <button type="button" class="role-btn" data-role="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></button>
                 </div>
-
-                <div class="profile-header">
-                    <div class="avatar" id="user-avatar">D</div>
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <input type="text" id="profileDisplayName" placeholder="Ник" style="margin-top: 0; padding: 6px 8px; font-size: 15px; font-weight: 700; background: transparent; border-color: transparent;" onfocus="this.style.background='#2c2c33'; this.style.borderColor='var(--border)';" onblur="this.style.background='transparent'; this.style.borderColor='transparent';">
-                            <button type="button" class="filter-chip" style="padding:4px 8px; font-size:11px; white-space:nowrap;" onclick="pullTelegramIdentity(true)">Из TG</button>
-                        </div>
-                        <input type="text" id="profileUsername" placeholder="@username" style="margin-top: 4px; padding: 4px 8px; font-size: 13px; color: var(--text-muted); background: transparent; border-color: transparent;" onfocus="this.style.background='#2c2c33'; this.style.borderColor='var(--border)';" onblur="this.style.background='transparent'; this.style.borderColor='transparent';">
-                        <div style="margin-top: 4px;" id="user-role-badge"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <label class="field-label" style="margin-top: 0;">
-                    Статус Telegram WebApp
-                </label>
-                <input type="text" id="tgAuto" readonly placeholder="Не удалось определить Telegram">
 
                 <label class="field-label">
                     Твой MMR<span class="required-star">*</span>
@@ -842,6 +835,24 @@
         <div class="nav-item" onclick="switchTab('profile', this)">
             <div class="nav-icon">👤</div>
             <div>Мой профиль</div>
+        </div>
+    </div>
+
+    <div id="editIdentityModal" class="modal-overlay">
+        <div class="modal-sheet">
+            <div class="modal-title">Изменить ник и @username</div>
+            <div class="modal-subtitle">Имя можно изменить. Telegram @username берётся автоматически из профиля Telegram и доступен только если у аккаунта задан публичный username.</div>
+
+            <label class="field-label" style="margin-top: 0;">Ник в поиске пати</label>
+            <input type="text" id="editDisplayNameInput" placeholder="Например: Иван или CarryEnjoyer">
+
+            <label class="field-label">Telegram @username</label>
+            <input type="text" id="editUsernameInput" placeholder="Загружается из Telegram" readonly>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeEditIdentityModal()">Отмена</button>
+                <button type="button" class="btn-primary" onclick="saveIdentityModal()">Сохранить</button>
+            </div>
         </div>
     </div>
 
@@ -1074,43 +1085,52 @@
                     const initial = (user.first_name || user.username || 'D')[0].toUpperCase();
                     avatarEl.innerText = initial;
                 }
-                document.getElementById('tgAuto').value = autoTgUsername
-                    ? `TG определил: ${autoTgUsername}`
-                    : (autoTgId ? `TG ID: ${autoTgId} (без @username)` : 'TG подключён');
-            } else {
-                document.getElementById('tgAuto').value = 'TG не передал данные — можно ввести вручную или нажать «Из TG»';
             }
         }
 
-        function pullTelegramIdentity(forceOverwrite = false) {
-            detectTelegramUser();
-            const nameInput = document.getElementById('profileDisplayName');
-            const userInput = document.getElementById('profileUsername');
-            if (!autoTgDisplayName && !autoTgUsername) {
-                if (forceOverwrite) {
-                    notifyAlert('Telegram WebApp не передал ник или @username. Введи их вручную в профиле.');
-                }
-                return;
+        // Telegram передаёт username только если он публично задан у пользователя.
+        // Не подставляем фиктивный @username и не сохраняем вручную введённый чужой ник.
+        function syncTelegramIdentityToProfile() {
+            if (typeof savedProfile === 'undefined' || !savedProfile) return;
+            savedProfile.tg_username = autoTgUsername || '';
+            if (!savedProfile.display_name) {
+                savedProfile.display_name = autoTgDisplayName || 'Игрок';
             }
-            if (forceOverwrite || !nameInput.value.trim()) {
-                if (autoTgDisplayName) nameInput.value = autoTgDisplayName;
-            }
-            if (forceOverwrite || !userInput.value.trim()) {
-                if (autoTgUsername) userInput.value = autoTgUsername;
-            }
-            syncProfileHeaderIdentity();
-            if (forceOverwrite) {
-                showToast('Подтянуто из Telegram');
-            }
+            saveJson(STORAGE_PROFILE_KEY, savedProfile);
         }
 
         function syncProfileHeaderIdentity() {
             const nameEl = document.getElementById('user-name');
             const userEl = document.getElementById('user-username');
-            const nameVal = document.getElementById('profileDisplayName').value.trim() || savedProfile.display_name || autoTgDisplayName || 'Игрок';
-            const userVal = normalizeUsername(document.getElementById('profileUsername').value.trim() || savedProfile.tg_username || autoTgUsername) || '@username';
+            const nameVal = savedProfile.display_name || autoTgDisplayName || 'Игрок';
+            const userVal = normalizeUsername(autoTgUsername || savedProfile.tg_username) || 'Telegram username не задан';
             if (nameEl) nameEl.innerText = nameVal;
             if (userEl) userEl.innerText = userVal;
+        }
+
+        function openEditIdentityModal() {
+            document.getElementById('editDisplayNameInput').value = savedProfile.display_name || autoTgDisplayName || '';
+            document.getElementById('editUsernameInput').value = autoTgUsername || '';
+            document.getElementById('editIdentityModal').classList.add('open');
+        }
+
+        function closeEditIdentityModal() {
+            document.getElementById('editIdentityModal').classList.remove('open');
+        }
+
+        function saveIdentityModal() {
+            const displayNameVal = document.getElementById('editDisplayNameInput').value.trim() || autoTgDisplayName || 'Игрок';
+            const tgUsernameVal = autoTgUsername || '';
+            savedProfile = {
+                ...savedProfile,
+                display_name: displayNameVal,
+                tg_username: tgUsernameVal
+            };
+            saveJson(STORAGE_PROFILE_KEY, savedProfile);
+            syncProfileHeaderIdentity();
+            currentUserLabel = getCurrentUserLabel();
+            closeEditIdentityModal();
+            showToast('Ник и @username обновлены');
         }
 
         function syncProfileDiscordUI() {
@@ -1124,8 +1144,8 @@
         }
 
         function getCurrentUserLabel() {
-            const nameVal = document.getElementById('profileDisplayName').value.trim() || savedProfile.display_name || '';
-            const userVal = normalizeUsername(document.getElementById('profileUsername').value.trim() || savedProfile.tg_username || '');
+            const nameVal = (savedProfile.display_name || '').trim();
+            const userVal = normalizeUsername(autoTgUsername || savedProfile.tg_username || '');
             if (nameVal && userVal && !nameVal.includes('@')) return `${nameVal} (${userVal})`;
             return userVal || nameVal || autoTgUsername || autoTgDisplayName || 'Игрок';
         }
@@ -1181,6 +1201,10 @@
             role: ''
         });
 
+        // Перезаписываем сохранённый handle актуальным значением Telegram.
+        // Если Telegram не передал username, оставляем поле пустым, а не показываем @username.
+        syncTelegramIdentityToProfile();
+
         let selectedProfileRole = savedProfile.role ? String(savedProfile.role) : '';
 
         let serverRequests = [];
@@ -1211,10 +1235,6 @@
         });
 
         function applyProfileToUI() {
-            const nameInput = document.getElementById('profileDisplayName');
-            const userInput = document.getElementById('profileUsername');
-            nameInput.value = savedProfile.display_name || autoTgDisplayName || '';
-            userInput.value = savedProfile.tg_username || autoTgUsername || '';
             document.getElementById('userMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null && savedProfile.mmr !== undefined ? savedProfile.mmr : '';
             document.getElementById('behaviorScore').value = savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null && savedProfile.behavior_score !== undefined ? savedProfile.behavior_score : '';
             document.getElementById('dotaId').value = savedProfile.dota_id || '';
@@ -1281,14 +1301,6 @@
                         selectedPositionsFilter.add(value);
                     }
                 }
-                document.getElementById('profileDisplayName').addEventListener('input', () => {
-            syncProfileHeaderIdentity();
-            currentUserLabel = getCurrentUserLabel();
-        });
-        document.getElementById('profileUsername').addEventListener('input', () => {
-            syncProfileHeaderIdentity();
-            currentUserLabel = getCurrentUserLabel();
-        });
         syncFilterUI();
                 renderPlayers();
             });
@@ -1689,8 +1701,8 @@
                 return;
             }
 
-            const displayNameVal = document.getElementById('profileDisplayName').value.trim() || autoTgDisplayName || 'Игрок';
-            const tgUsernameVal = normalizeUsername(document.getElementById('profileUsername').value.trim() || autoTgUsername);
+            const displayNameVal = (savedProfile.display_name || autoTgDisplayName || 'Игрок').trim();
+            const tgUsernameVal = autoTgUsername || '';
             currentUserLabel = getCurrentUserLabel();
 
             const payload = {
