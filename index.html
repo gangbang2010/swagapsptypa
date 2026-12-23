@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dota 2 Party Finder</title>
+    <!-- Подключаем SDK Telegram Mini Apps -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f0f11;
+            --card-bg: #1c1c21;
+            --text-main: #ffffff;
+            --text-muted: #8e8e93;
+            --accent: #e74c3c; /* Дотерский красный */
+            --accent-hover: #c0392b;
+            --border: #2c2c33;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding-bottom: 80px; /* место под нижнее меню */
+        }
+
+        .container {
+            padding: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+
+        /* Переключатели позиций */
+        .positions-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .pos-btn {
+            background: #2c2c33;
+            border: 1px solid transparent;
+            color: var(--text-main);
+            padding: 10px 4px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .pos-btn.active {
+            background: rgba(231, 76, 60, 0.2);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Тогглы (Микро / Дискорд) */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .toggle-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 26px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #3a3a42;
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px; width: 20px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        /* Кнопки */
+        .btn-primary {
+            width: 100%;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-primary:active {
+            background-color: var(--accent-hover);
+        }
+
+        /* Поля ввода */
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            background: #2c2c33;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        /* Нижняя навигация */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #16161a;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 20px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 11px;
+            cursor: pointer;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* Вкладки */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #2c2c33;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-right: 4px;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- ВКЛАДКА 1: МОЯ ЗАЯВКА -->
+        <div id="tab-request" class="tab-content active">
+            <h2>Моя заявка в пати</h2>
+            
+            <div class="card">
+                <label style="font-size: 14px; color: var(--text-muted);">На каких позициях играешь? (можно несколько)</label>
+                <div class="positions-grid" id="positions">
+                    <div class="pos-btn" data-pos="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></div>
+                    <div class="pos-btn" data-pos="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></div>
+                    <div class="pos-btn" data-pos="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></div>
+                    <div class="pos-btn" data-pos="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></div>
+                    <div class="pos-btn" data-pos="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 500;">Микрофон</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Могу говорить в войсе</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="hasMic" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 500;">Discord</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Пойду в ДС сервер</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="hasDiscord" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="card">
+                <label style="font-size: 14px; color: var(--text-muted);">Комментарий к заявке</label>
+                <textarea id="comment" rows="3" placeholder="Например: Ищу адекватного +1 в рейтинг, не тильтую..."></textarea>
+            </div>
+
+            <button class="btn-primary" onclick="saveRequest()">Опубликовать заявку</button>
+        </div>
+
+        <!-- ВКЛАДКА 2: ПОИСК (ЗАГЛУШКА ПОД ЛЕНТУ) -->
+        <div id="tab-search" class="tab-content">
+            <h2>Поиск тиммейтов</h2>
+            
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <strong>@dota_enjoyer</strong>
+                    <span style="color: var(--accent); font-weight: bold;">4200 MMR</span>
+                </div>
+                <div style="margin: 8px 0;">
+                    <span class="badge">Pos 1</span>
+                    <span class="badge">Pos 2</span>
+                    <span class="badge">🎤 Есть микро</span>
+                    <span class="badge">🎧 Discord</span>
+                </div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">
+                    Ищу саппорта 4/5 для поднятия птс, играю с 19:00 по МСК.
+                </p>
+                <button class="btn-primary" style="padding: 10px; font-size: 14px;" onclick="tg.showAlert('Приглашение отправлено игроку!')">Позвать в пати</button>
+            </div>
+        </div>
+
+        <!-- ВКЛАДКА 3: МОЙ ПРОФИЛЬ -->
+        <div id="tab-profile" class="tab-content">
+            <h2>Мой профиль</h2>
+            
+            <div class="card">
+                <div class="profile-header">
+                    <div class="avatar" id="user-avatar">D</div>
+                    <div>
+                        <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
+                        <div style="font-size: 13px; color: var(--text-muted);" id="user-username">@username</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <label style="font-size: 14px; color: var(--text-muted);">Твой MMR</label>
+                <input type="number" id="userMmr" placeholder="Например: 3500" value="3500">
+
+                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">Friend ID (Steam / Dota 2)</label>
+                <input type="text" id="friendId" placeholder="Например: 123456789">
+
+                <button class="btn-primary" style="margin-top: 16px;" onclick="saveProfile()">Сохранить профиль</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- НИЖНЕЕ МЕНЮ -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('request', this)">
+            <div class="nav-icon">📝</div>
+            <div>Моя заявка</div>
+        </div>
+        <div class="nav-item" onclick="switchTab('search', this)">
+            <div class="nav-icon">🔍</div>
+            <div>Поиск пати</div>
+        </div>
+        <div class="nav-item" onclick="switchTab('profile', this)">
+            <div class="nav-icon">👤</div>
+            <div>Мой профиль</div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Разворачиваем на весь экран
+
+        // Подтягиваем данные юзера из ТГ
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            document.getElementById('user-name').innerText = user.first_name || 'Игрок';
+            document.getElementById('user-username').innerText = user.username ? '@' + user.username : 'ID: ' + user.id;
+            document.getElementById('user-avatar').innerText = (user.first_name || 'D')[0].toUpperCase();
+        }
+
+        // Логика выбора позиций
+        const posButtons = document.querySelectorAll('.pos-btn');
+        posButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.classList.toggle('active');
+            });
+        });
+
+        // Переключение вкладок
+        function switchTab(tabId, navEl) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('tab-' + tabId).classList.add('active');
+            navEl.classList.add('active');
+        }
+
+        // Отправка заявки боту
+        function saveRequest() {
+            const selectedPositions = [];
+            document.querySelectorAll('.pos-btn.active').forEach(btn => {
+                selectedPositions.push(btn.getAttribute('data-pos'));
+            });
+
+            if (selectedPositions.length === 0) {
+                tg.showAlert('Выбери хотя бы одну позицию!');
+                return;
+            }
+
+            const data = {
+                type: 'request',
+                positions: selectedPositions,
+                mic: document.getElementById('hasMic').checked,
+                discord: document.getElementById('hasDiscord').checked,
+                comment: document.getElementById('comment').value
+            };
+
+            // Отправляем данные в Python-бота
+            tg.sendData(JSON.stringify(data));
+        }
+
+        // Сохранение профиля
+        function saveProfile() {
+            const data = {
+                type: 'profile',
+                mmr: document.getElementById('userMmr').value,
+                friend_id: document.getElementById('friendId').value
+            };
+
+            tg.sendData(JSON.stringify(data));
+        }
+    </script>
+</body>
+</html>
