@@ -956,7 +956,27 @@
 
         applyTelegramUserToUI();
 
-        const currentUserKey = autoTgId ? `id:${autoTgId}` : (autoTgUsername || 'local_me');
+        const STORAGE_DEVICE_USER_KEY = 'dota_pf_device_user_v1';
+        function getOrCreateDeviceKey() {
+            try {
+                let existing = localStorage.getItem(STORAGE_DEVICE_USER_KEY);
+                if (!existing) {
+                    const rand = (window.crypto && crypto.randomUUID)
+                        ? crypto.randomUUID()
+                        : (Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10));
+                    existing = 'dev_' + rand;
+                    localStorage.setItem(STORAGE_DEVICE_USER_KEY, existing);
+                }
+                return existing;
+            } catch (e) {
+                return 'dev_' + Date.now().toString(36);
+            }
+        }
+
+        // Важно: для идентификации владельца заявки используем ТОЛЬКО реальный Telegram ID (если есть),
+        // иначе уникальный ключ устройства/сессии (НЕ @username и не общий 'local_me'),
+        // чтобы заявки других пользователей никогда не помечались как "Твоя заявка:".
+        const currentUserKey = autoTgId ? `tg:${autoTgId}` : getOrCreateDeviceKey();
         const currentUserLabel = autoTgUsername || autoTgDisplayName || 'Вы';
 
         function loadJson(key, fallback) {
@@ -1154,8 +1174,18 @@
             return `Осталось ~${mins} мин`;
         }
 
+        function isMyRequest(p) {
+            if (!p) return false;
+            const owner = String(p.owner_key ?? p.user_id ?? '').trim();
+            if (!owner || !currentUserKey) return false;
+            if (owner === currentUserKey) return true;
+            // Совместимость со старым форматом 'id:<tg_id>', если у текущего пользователя есть autoTgId
+            if (autoTgId && owner === `id:${autoTgId}`) return true;
+            return false;
+        }
+
         function getMyRequest() {
-            return serverRequests.find(r => r.owner_key === currentUserKey || r.user_id === currentUserKey) || null;
+            return serverRequests.find(r => isMyRequest(r)) || null;
         }
 
         async function deleteMyRequest() {
@@ -1164,7 +1194,7 @@
                     method: 'DELETE'
                 });
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                serverRequests = serverRequests.filter(r => r.owner_key !== currentUserKey && r.user_id !== currentUserKey);
+                serverRequests = serverRequests.filter(r => !isMyRequest(r));
                 renderPlayers();
                 showToast('Заявка удалена');
             } catch (e) {
@@ -1200,8 +1230,8 @@
             });
 
             filtered.sort((a, b) => {
-                const aMine = (a.owner_key === currentUserKey || a.user_id === currentUserKey) ? 1 : 0;
-                const bMine = (b.owner_key === currentUserKey || b.user_id === currentUserKey) ? 1 : 0;
+                const aMine = isMyRequest(a) ? 1 : 0;
+                const bMine = isMyRequest(b) ? 1 : 0;
                 if (aMine !== bMine) return bMine - aMine;
                 return (b.created_at || 0) - (a.created_at || 0);
             });
@@ -1217,7 +1247,7 @@
             }
 
             list.innerHTML = filtered.map(p => {
-                const isMine = p.owner_key === currentUserKey || p.user_id === currentUserKey;
+                const isMine = isMyRequest(p);
                 const positions = Array.isArray(p.positions) ? p.positions : [];
 
                 const badges = [
@@ -1388,7 +1418,7 @@
                 }
 
                 if (data.request) {
-                    serverRequests = serverRequests.filter(r => r.user_id !== currentUserKey && r.owner_key !== currentUserKey);
+                    serverRequests = serverRequests.filter(r => !isMyRequest(r));
                     serverRequests.unshift(data.request);
                     isServerReachable = true;
                 }

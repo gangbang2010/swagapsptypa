@@ -41,16 +41,34 @@ async def cmd_start(message: types.Message):
     )
 
 
+def _candidate_user_keys(user_key: str, tg_user_id: int | None) -> list[str]:
+    keys = [user_key]
+    if tg_user_id is not None:
+        for candidate in (f"tg:{tg_user_id}", f"id:{tg_user_id}", str(tg_user_id)):
+            if candidate not in keys:
+                keys.append(candidate)
+    return keys
+
+
 @dp.callback_query(F.data.startswith("req:extend:"))
 async def cb_extend_request(callback: types.CallbackQuery):
     user_key = callback.data.split(":", 2)[2]
+    tg_id = callback.from_user.id if callback.from_user else None
+    candidates = _candidate_user_keys(user_key, tg_id)
     now = int(time.time())
     expires_at = now + REQUEST_TTL_SECONDS
 
     with get_conn() as conn:
-        row = conn.execute("SELECT * FROM requests WHERE user_id = ?", (user_key,)).fetchone()
+        row = None
+        matched_key = user_key
+        for key in candidates:
+            row = conn.execute("SELECT * FROM requests WHERE user_id = ?", (key,)).fetchone()
+            if row:
+                matched_key = key
+                break
         if not row:
-            profile = conn.execute("SELECT * FROM profiles WHERE user_id = ?", (user_key,)).fetchone()
+            placeholders = ",".join("?" for _ in candidates)
+            profile = conn.execute(f"SELECT * FROM profiles WHERE user_id IN ({placeholders})", candidates).fetchone()
             if not profile:
                 await callback.answer("Заявка не найдена. Создай новую в приложении.", show_alert=True)
                 await callback.message.edit_text(
@@ -65,7 +83,7 @@ async def cb_extend_request(callback: types.CallbackQuery):
 
         conn.execute(
             "UPDATE requests SET created_at = ?, expires_at = ? WHERE user_id = ?",
-            (now, expires_at, user_key),
+            (now, expires_at, matched_key),
         )
         conn.commit()
 
@@ -76,9 +94,12 @@ async def cb_extend_request(callback: types.CallbackQuery):
 @dp.callback_query(F.data.startswith("req:delete:"))
 async def cb_delete_request(callback: types.CallbackQuery):
     user_key = callback.data.split(":", 2)[2]
+    tg_id = callback.from_user.id if callback.from_user else None
+    candidates = _candidate_user_keys(user_key, tg_id)
 
     with get_conn() as conn:
-        conn.execute("DELETE FROM requests WHERE user_id = ?", (user_key,))
+        placeholders = ",".join("?" for _ in candidates)
+        conn.execute(f"DELETE FROM requests WHERE user_id IN ({placeholders})", candidates)
         conn.commit()
 
     await callback.answer("Заявка удалена 🗑")
