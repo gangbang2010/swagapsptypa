@@ -78,11 +78,18 @@
         }
 
         /* Фильтры в поиске */
+        .filter-section-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: block;
+        }
+
         .filter-bar {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .filter-chip {
@@ -183,6 +190,37 @@
             outline: none;
         }
 
+        input[readonly] {
+            opacity: 0.85;
+            color: #c7c7cc;
+        }
+
+        .contact-toggle-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #2c2c33;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-top: 8px;
+        }
+
+        .contact-icon {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .contact-field {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .contact-field.visible {
+            display: block;
+        }
+
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -256,42 +294,12 @@
             color: var(--text-muted);
             font-size: 14px;
         }
-        .contacts-toggles {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-}
 
-.contact-toggle-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #2c2c33;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 8px 12px;
-    flex: 1 1 160px;
-}
-
-.contact-icon {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1;
-}
-
-.contact-fields {
-    margin-top: 12px;
-}
-
-.contact-field {
-    display: none;
-    margin-top: 10px;
-}
-
-.contact-field.visible {
-    display: block;
-}
+        .optional-tag {
+            font-size: 11px;
+            color: #6f6f77;
+            margin-left: 6px;
+        }
     </style>
 </head>
 <body>
@@ -349,78 +357,86 @@
         <div id="tab-search" class="tab-content">
             <h2>Поиск тиммейтов</h2>
 
-            <div class="filter-bar" id="filterBar">
-                <button type="button" class="filter-chip active" data-filter="all">Все</button>
-                <button type="button" class="filter-chip" data-filter="1">Pos 1</button>
-                <button type="button" class="filter-chip" data-filter="2">Pos 2</button>
-                <button type="button" class="filter-chip" data-filter="3">Pos 3</button>
-                <button type="button" class="filter-chip" data-filter="4">Pos 4</button>
-                <button type="button" class="filter-chip" data-filter="5">Pos 5</button>
+            <div class="card" style="padding: 12px;">
+                <span class="filter-section-label">Позиции</span>
+                <div class="filter-bar" id="filterPosBar" style="margin-bottom: 10px;">
+                    <button type="button" class="filter-chip active" data-pos-filter="all">Все</button>
+                    <button type="button" class="filter-chip" data-pos-filter="1">Pos 1</button>
+                    <button type="button" class="filter-chip" data-pos-filter="2">Pos 2</button>
+                    <button type="button" class="filter-chip" data-pos-filter="3">Pos 3</button>
+                    <button type="button" class="filter-chip" data-pos-filter="4">Pos 4</button>
+                    <button type="button" class="filter-chip" data-pos-filter="5">Pos 5</button>
+                </div>
+
+                <span class="filter-section-label">Микрофон</span>
+                <div class="filter-bar" id="filterMicBar" style="margin-bottom: 10px;">
+                    <button type="button" class="filter-chip active" data-mic-filter="all">Любой</button>
+                    <button type="button" class="filter-chip" data-mic-filter="yes">🎤 Есть</button>
+                    <button type="button" class="filter-chip" data-mic-filter="no">🔇 Нет</button>
+                </div>
+
+                <span class="filter-section-label">Discord</span>
+                <div class="filter-bar" id="filterDsBar" style="margin-bottom: 0;">
+                    <button type="button" class="filter-chip active" data-ds-filter="all">Любой</button>
+                    <button type="button" class="filter-chip" data-ds-filter="yes">🎧 Есть</button>
+                    <button type="button" class="filter-chip" data-ds-filter="no">❌ Нет</button>
+                </div>
             </div>
-            <div class="filter-hint" id="filterHint">Показаны заявки по всем позициям</div>
+
+            <div class="filter-hint" id="filterHint">Показаны заявки по всем фильтрам</div>
 
             <div id="playersList"></div>
         </div>
 
         <!-- ВКЛАДКА 3: МОЙ ПРОФИЛЬ -->
         <div id="tab-profile" class="tab-content">
-    <h2>Мой профиль</h2>
+            <h2>Мой профиль</h2>
 
-    <div class="card">
-        <div class="profile-header">
-            <div class="avatar" id="user-avatar">D</div>
-            <div>
-                <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
-                <div style="font-size: 13px; color: var(--text-muted);" id="user-username">@username</div>
+            <div class="card">
+                <div class="profile-header">
+                    <div class="avatar" id="user-avatar">D</div>
+                    <div>
+                        <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
+                        <div style="font-size: 13px; color: var(--text-muted);" id="user-username">@username</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <label style="font-size: 14px; color: var(--text-muted);">Telegram (подтягивается автоматически)</label>
+                <input type="text" id="tgAuto" readonly placeholder="Не указан @username в Telegram">
+
+                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">Твой MMR</label>
+                <input type="number" id="userMmr" placeholder="Например: 3500" value="3500">
+
+                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">
+                    Порядочность <span class="optional-tag">(необязательно, 0–12000)</span>
+                </label>
+                <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500">
+
+                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">Friend ID (Steam / Dota 2)</label>
+                <input type="text" id="friendId" placeholder="Например: 123456789">
+
+                <div style="margin-top: 14px;">
+                    <label style="font-size: 14px; color: var(--text-muted);">Discord для связи</label>
+                    <div class="contact-toggle-item">
+                        <span class="contact-icon" title="Discord">🎧</span>
+                        <span style="font-size: 13px; font-weight: 600;">Есть Discord</span>
+                        <label class="switch" style="margin-left: auto;">
+                            <input type="checkbox" id="toggleDs">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div id="dsField" class="contact-field">
+                        <label style="font-size: 13px; color: var(--text-muted);">Ссылка или ник в Discord</label>
+                        <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="margin-top: 18px;" onclick="saveProfile()">Сохранить профиль</button>
             </div>
         </div>
-    </div>
-
-    <div class="card">
-        <label style="font-size: 14px; color: var(--text-muted);">Твой MMR</label>
-        <input type="number" id="userMmr" placeholder="Например: 3500" value="3500">
-
-        <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">Friend ID (Steam / Dota 2)</label>
-        <input type="text" id="friendId" placeholder="Например: 123456789">
-
-        <div style="margin-top: 16px;">
-            <label style="font-size: 14px; color: var(--text-muted);">Связь для пати</label>
-            <div class="contacts-toggles">
-                <div class="contact-toggle-item">
-                    <span class="contact-icon" title="Telegram">✈️</span>
-                    <span style="font-size: 13px; font-weight: 600;">ТГ</span>
-                    <label class="switch" style="margin-left: auto;">
-                        <input type="checkbox" id="toggleTg">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div class="contact-toggle-item">
-                    <span class="contact-icon" title="Discord">🎧</span>
-                    <span style="font-size: 13px; font-weight: 600;">ДС</span>
-                    <label class="switch" style="margin-left: auto;">
-                        <input type="checkbox" id="toggleDs">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-            </div>
-
-            <div class="contact-fields">
-                <div id="tgField" class="contact-field">
-                    <label style="font-size: 13px; color: var(--text-muted);">Ссылка или @username в Telegram</label>
-                    <input type="text" id="tgLink" placeholder="Например: https://t.me/nickname или @nickname">
-                </div>
-
-                <div id="dsField" class="contact-field">
-                    <label style="font-size: 13px; color: var(--text-muted);">Ссылка или ник в Discord</label>
-                    <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
-                </div>
-            </div>
-        </div>
-
-        <button class="btn-primary" style="margin-top: 18px;" onclick="saveProfile()">Сохранить профиль</button>
-    </div>
-</div>
 
     </div>
 
@@ -443,37 +459,44 @@
         const tg = window.Telegram.WebApp;
         tg.expand();
 
+        let autoTgUsername = '';
+        let autoTgId = '';
+
         if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
             const user = tg.initDataUnsafe.user;
+            autoTgId = user.id || '';
+            autoTgUsername = user.username ? '@' + user.username : '';
+
             document.getElementById('user-name').innerText = user.first_name || 'Игрок';
-            document.getElementById('user-username').innerText = user.username ? '@' + user.username : 'ID: ' + user.id;
+            document.getElementById('user-username').innerText = autoTgUsername || ('ID: ' + autoTgId);
             document.getElementById('user-avatar').innerText = (user.first_name || 'D')[0].toUpperCase();
+            document.getElementById('tgAuto').value = autoTgUsername ? `${autoTgUsername} (https://t.me/${user.username})` : `tg://user?id=${autoTgId}`;
+        } else {
+            document.getElementById('tgAuto').value = 'Открой через Telegram для автозаполнения';
         }
+
+        // Тумблер Discord в профиле
+        const toggleDs = document.getElementById('toggleDs');
+        const dsField = document.getElementById('dsField');
+
+        function syncDsField() {
+            dsField.classList.toggle('visible', toggleDs.checked);
+        }
+
+        toggleDs.addEventListener('change', syncDsField);
+        syncDsField();
 
         // Выбор позиций в заявке
         document.querySelectorAll('.pos-btn').forEach(btn => {
             btn.addEventListener('click', () => btn.classList.toggle('active'));
         });
 
-        const toggleTg = document.getElementById('toggleTg');
-const toggleDs = document.getElementById('toggleDs');
-const tgField = document.getElementById('tgField');
-const dsField = document.getElementById('dsField');
-
-toggleTg.addEventListener('change', syncContactFields);
-toggleDs.addEventListener('change', syncContactFields);
-syncContactFields();
-
-function syncContactFields() {
-    tgField.classList.toggle('visible', toggleTg.checked);
-    dsField.classList.toggle('visible', toggleDs.checked);
-}
-
         // Тестовые заявки (позже заменишь на загрузку с бэкенда/БД)
         const players = [
             {
                 username: '@dota_enjoyer',
                 mmr: 4200,
+                behavior_score: 11200,
                 positions: ['1', '2'],
                 mic: true,
                 discord: true,
@@ -482,6 +505,7 @@ function syncContactFields() {
             {
                 username: '@axe_offlane',
                 mmr: 3650,
+                behavior_score: 9800,
                 positions: ['3'],
                 mic: true,
                 discord: true,
@@ -490,6 +514,7 @@ function syncContactFields() {
             {
                 username: '@rubick_enjoy',
                 mmr: 3900,
+                behavior_score: null,
                 positions: ['4', '5'],
                 mic: true,
                 discord: false,
@@ -498,6 +523,7 @@ function syncContactFields() {
             {
                 username: '@pos4_gamer',
                 mmr: 4500,
+                behavior_score: 12000,
                 positions: ['4'],
                 mic: false,
                 discord: true,
@@ -513,69 +539,112 @@ function syncContactFields() {
             '5': 'Pos 5 (Фулл)'
         };
 
-        // Пустой Set = режим "Все". Иначе набор выбранных позиций, например Set(['3', '4'])
-        let selectedFilters = new Set();
+        // Состояние фильтров
+        let selectedPositionsFilter = new Set(); // пустой = Все
+        let micFilter = 'all'; // 'all' | 'yes' | 'no'
+        let dsFilter = 'all';  // 'all' | 'yes' | 'no'
 
-        const filterChips = document.querySelectorAll('.filter-chip');
-        filterChips.forEach(chip => {
+        const posFilterChips = document.querySelectorAll('[data-pos-filter]');
+        posFilterChips.forEach(chip => {
             chip.addEventListener('click', () => {
-                const value = chip.getAttribute('data-filter');
-
+                const value = chip.getAttribute('data-pos-filter');
                 if (value === 'all') {
-                    selectedFilters.clear();
+                    selectedPositionsFilter.clear();
                 } else {
-                    if (selectedFilters.has(value)) {
-                        selectedFilters.delete(value);
+                    if (selectedPositionsFilter.has(value)) {
+                        selectedPositionsFilter.delete(value);
                     } else {
-                        selectedFilters.add(value);
+                        selectedPositionsFilter.add(value);
                     }
                 }
-
-                syncFilterChips();
+                syncFilterUI();
                 renderPlayers();
             });
         });
 
-        function syncFilterChips() {
-            const allChip = document.querySelector('.filter-chip[data-filter="all"]');
-            const isAll = selectedFilters.size === 0;
-            allChip.classList.toggle('active', isAll);
+        const micFilterChips = document.querySelectorAll('[data-mic-filter]');
+        micFilterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                micFilter = chip.getAttribute('data-mic-filter');
+                syncFilterUI();
+                renderPlayers();
+            });
+        });
 
-            filterChips.forEach(chip => {
-                const value = chip.getAttribute('data-filter');
-                if (value === 'all') return;
-                chip.classList.toggle('active', selectedFilters.has(value));
+        const dsFilterChips = document.querySelectorAll('[data-ds-filter]');
+        dsFilterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                dsFilter = chip.getAttribute('data-ds-filter');
+                syncFilterUI();
+                renderPlayers();
+            });
+        });
+
+        function syncFilterUI() {
+            const isAllPos = selectedPositionsFilter.size === 0;
+            posFilterChips.forEach(chip => {
+                const value = chip.getAttribute('data-pos-filter');
+                chip.classList.toggle('active', value === 'all' ? isAllPos : selectedPositionsFilter.has(value));
             });
 
-            const hint = document.getElementById('filterHint');
-            if (isAll) {
-                hint.textContent = 'Показаны заявки по всем позициям';
-            } else {
-                const labels = Array.from(selectedFilters).sort().map(p => `Pos ${p}`).join(', ');
-                hint.textContent = `Фильтр: ${labels} (совпадение хотя бы по одной роли)`;
+            micFilterChips.forEach(chip => {
+                chip.classList.toggle('active', chip.getAttribute('data-mic-filter') === micFilter);
+            });
+
+            dsFilterChips.forEach(chip => {
+                chip.classList.toggle('active', chip.getAttribute('data-ds-filter') === dsFilter);
+            });
+
+            const parts = [];
+            if (!isAllPos) {
+                parts.push('Pos ' + Array.from(selectedPositionsFilter).sort().join(', '));
             }
+            if (micFilter !== 'all') {
+                parts.push('Микро: ' + (micFilter === 'yes' ? 'есть' : 'нет'));
+            }
+            if (dsFilter !== 'all') {
+                parts.push('Discord: ' + (dsFilter === 'yes' ? 'есть' : 'нет'));
+            }
+
+            document.getElementById('filterHint').textContent = parts.length === 0
+                ? 'Показаны заявки по всем фильтрам'
+                : 'Фильтры: ' + parts.join(' • ');
         }
 
         function renderPlayers() {
             const list = document.getElementById('playersList');
-            const filtered = selectedFilters.size === 0
-                ? players
-                : players.filter(p => p.positions.some(pos => selectedFilters.has(pos)));
+
+            const filtered = players.filter(p => {
+                const matchPos = selectedPositionsFilter.size === 0
+                    || p.positions.some(pos => selectedPositionsFilter.has(pos));
+                const matchMic = micFilter === 'all'
+                    || (micFilter === 'yes' && p.mic)
+                    || (micFilter === 'no' && !p.mic);
+                const matchDs = dsFilter === 'all'
+                    || (dsFilter === 'yes' && p.discord)
+                    || (dsFilter === 'no' && !p.discord);
+
+                return matchPos && matchMic && matchDs;
+            });
 
             if (filtered.length === 0) {
-                list.innerHTML = '<div class="card empty-state">Под выбранные позиции пока никого нет</div>';
+                list.innerHTML = '<div class="card empty-state">Под выбранные фильтры пока никого нет</div>';
                 return;
             }
 
             list.innerHTML = filtered.map(p => {
                 const badges = [
                     ...p.positions.map(pos => {
-                        const isMatch = selectedFilters.has(pos);
+                        const isMatch = selectedPositionsFilter.has(pos);
                         return `<span class="badge ${isMatch ? 'pos-match' : ''}">${posNames[pos] || 'Pos ' + pos}</span>`;
                     }),
                     `<span class="badge">${p.mic ? '🎤 Есть микро' : '🔇 Без микро'}</span>`,
                     `<span class="badge">${p.discord ? '🎧 Discord' : '❌ Без ДС'}</span>`
-                ].join('');
+                ];
+
+                if (p.behavior_score !== null && p.behavior_score !== undefined && p.behavior_score !== '') {
+                    badges.push(`<span class="badge">⭐ Поряда: ${p.behavior_score}</span>`);
+                }
 
                 return `
                     <div class="card">
@@ -583,7 +652,7 @@ function syncContactFields() {
                             <strong>${p.username}</strong>
                             <span style="color: var(--accent); font-weight: bold;">${p.mmr} MMR</span>
                         </div>
-                        <div style="margin: 8px 0;">${badges}</div>
+                        <div style="margin: 8px 0;">${badges.join('')}</div>
                         <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">${p.comment}</p>
                         <button class="btn-primary" style="padding: 10px; font-size: 14px;" onclick="tg.showAlert('Приглашение отправлено ${p.username}!')">Позвать в пати</button>
                     </div>
@@ -619,27 +688,26 @@ function syncContactFields() {
         }
 
         function saveProfile() {
-    const tgEnabled = toggleTg.checked;
-    const dsEnabled = toggleDs.checked;
+            const dsEnabled = toggleDs.checked;
+            const behaviorRaw = document.getElementById('behaviorScore').value.trim();
 
-    const data = {
-        type: 'profile',
-        mmr: document.getElementById('userMmr').value,
-        friend_id: document.getElementById('friendId').value,
-        contacts: {
-            telegram: {
-                enabled: tgEnabled,
-                link: tgEnabled ? document.getElementById('tgLink').value.trim() : ''
-            },
-            discord: {
-                enabled: dsEnabled,
-                link: dsEnabled ? document.getElementById('dsLink').value.trim() : ''
-            }
+            const data = {
+                type: 'profile',
+                telegram: {
+                    username: autoTgUsername,
+                    id: autoTgId
+                },
+                mmr: document.getElementById('userMmr').value,
+                behavior_score: behaviorRaw === '' ? null : Number(behaviorRaw),
+                friend_id: document.getElementById('friendId').value,
+                discord: {
+                    enabled: dsEnabled,
+                    link: dsEnabled ? document.getElementById('dsLink').value.trim() : ''
+                }
+            };
+
+            tg.sendData(JSON.stringify(data));
         }
-    };
-
-    tg.sendData(JSON.stringify(data));
-}
 
         renderPlayers();
     </script>
