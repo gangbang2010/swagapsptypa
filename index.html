@@ -925,8 +925,56 @@
     </div>
 
     <script>
-        // ЗАМЕНИ НА АДРЕС ТВОЕГО ЗАДЕПЛОЕННОГО СЕРВЕРА (HTTPS), например: https://my-server.up.railway.app
-        const API_BASE_URL = 'https://annie-far-habits-types.trycloudflare.com';
+        // Офлайн-режим с тестовыми игроками (без сервера и туннелей)
+        const STORAGE_REQUESTS_KEY = 'dota_pf_mock_requests_v1';
+
+        const MOCK_PLAYERS = [
+            {
+                user_id: 'mock_1',
+                owner_key: 'mock_1',
+                username: 'MiracleFan (@miracle_fan)',
+                positions: ['1', '2'],
+                mmr: 5400,
+                behavior_score: 11500,
+                dota_id: '104829104',
+                mic: true,
+                has_discord: true,
+                discord_link: 'miracle_fan#0001',
+                comment: 'Ищу сильного саппорта в рейтинг, без токсичности.',
+                created_at: Math.floor(Date.now() / 1000) - 900,
+                expires_at: Math.floor(Date.now() / 1000) + 2700
+            },
+            {
+                user_id: 'mock_2',
+                owner_key: 'mock_2',
+                username: 'KuroSupport (@kuro_pos5)',
+                positions: ['4', '5'],
+                mmr: 4100,
+                behavior_score: 12000,
+                dota_id: '88372194',
+                mic: true,
+                has_discord: false,
+                discord_link: '',
+                comment: 'Варды, стаки, коллы. Играю только в войсе ТГ.',
+                created_at: Math.floor(Date.now() / 1000) - 1500,
+                expires_at: Math.floor(Date.now() / 1000) + 2100
+            },
+            {
+                user_id: 'mock_3',
+                owner_key: 'mock_3',
+                username: 'OfflaneEnjoyer (@axe_enjoyer)',
+                positions: ['3'],
+                mmr: 2850,
+                behavior_score: 9600,
+                dota_id: '551928374',
+                mic: false,
+                has_discord: true,
+                discord_link: 'https://discord.gg/dota-test',
+                comment: 'Беру инициаторов, могу пойти в турбо или рейтинг.',
+                created_at: Math.floor(Date.now() / 1000) - 2400,
+                expires_at: Math.floor(Date.now() / 1000) + 1200
+            }
+        ];
 
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         if (tg) {
@@ -1181,37 +1229,18 @@
         }
         applyProfileToUI();
 
-        async function loadProfileFromServer() {
-            try {
-                const resp = await fetch(`${API_BASE_URL}/api/profile/${encodeURIComponent(currentUserKey)}`);
-                if (!resp.ok) return;
-                const data = await resp.json();
-                if (data.profile) {
-                    savedProfile = {
-                        display_name: data.profile.display_name || savedProfile.display_name || '',
-                        tg_username: data.profile.tg_username || savedProfile.tg_username || '',
-                        mmr: data.profile.mmr,
-                        behavior_score: data.profile.behavior_score,
-                        dota_id: data.profile.dota_id,
-                        discord_link: data.profile.discord_link,
-                        role: data.profile.role || savedProfile.role || ''
-                    };
-                    saveJson(STORAGE_PROFILE_KEY, savedProfile);
-                    applyProfileToUI();
-                }
-            } catch (e) {}
+        function loadProfileFromServer() {
+            applyProfileToUI();
         }
 
-        async function loadRequestsFromServer() {
-            try {
-                const resp = await fetch(`${API_BASE_URL}/api/requests`);
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                const data = await resp.json();
-                serverRequests = Array.isArray(data.requests) ? data.requests : [];
-                isServerReachable = true;
-            } catch (e) {
-                isServerReachable = false;
-            }
+        function loadRequestsFromServer() {
+            const nowSec = Math.floor(Date.now() / 1000);
+            const localReqs = loadJson(STORAGE_REQUESTS_KEY, []).filter(r => !r.expires_at || r.expires_at > nowSec);
+            saveJson(STORAGE_REQUESTS_KEY, localReqs);
+            const mockActive = MOCK_PLAYERS.filter(r => !r.expires_at || r.expires_at > nowSec);
+            const localIds = new Set(localReqs.map(r => r.user_id));
+            serverRequests = [...localReqs, ...mockActive.filter(r => !localIds.has(r.user_id))];
+            isServerReachable = true;
             renderPlayers();
         }
 
@@ -1385,18 +1414,12 @@
             return serverRequests.find(r => isMyRequest(r)) || null;
         }
 
-        async function deleteMyRequest() {
-            try {
-                const resp = await fetch(`${API_BASE_URL}/api/requests/${encodeURIComponent(currentUserKey)}`, {
-                    method: 'DELETE'
-                });
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                serverRequests = serverRequests.filter(r => !isMyRequest(r));
-                renderPlayers();
-                showToast('Заявка удалена');
-            } catch (e) {
-                notifyAlert('Не удалось удалить заявку: сервер недоступен.');
-            }
+        function deleteMyRequest() {
+            const localReqs = loadJson(STORAGE_REQUESTS_KEY, []).filter(r => !isMyRequest(r));
+            saveJson(STORAGE_REQUESTS_KEY, localReqs);
+            serverRequests = serverRequests.filter(r => !isMyRequest(r));
+            renderPlayers();
+            showToast('Заявка удалена');
         }
 
         function renderPlayers() {
@@ -1605,44 +1628,41 @@
             }
         }
 
-        async function finishRequest(saveToProfile) {
+        function finishRequest(saveToProfile) {
             document.getElementById('saveProfilePromptModal').classList.remove('open');
             if (!pendingRequestPayload) return;
 
-            pendingRequestPayload.save_to_profile = saveToProfile;
+            const nowSec = Math.floor(Date.now() / 1000);
+            const newReq = {
+                ...pendingRequestPayload,
+                owner_key: pendingRequestPayload.user_id,
+                created_at: nowSec,
+                expires_at: nowSec + 3600
+            };
 
-            try {
-                const resp = await fetch(`${API_BASE_URL}/api/requests`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(pendingRequestPayload)
-                });
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                const data = await resp.json();
+            const localReqs = loadJson(STORAGE_REQUESTS_KEY, []).filter(r => !isMyRequest(r));
+            localReqs.unshift(newReq);
+            saveJson(STORAGE_REQUESTS_KEY, localReqs);
 
-                if (saveToProfile) {
-                    savedProfile = {
-                        mmr: pendingRequestPayload.mmr,
-                        behavior_score: pendingRequestPayload.behavior_score,
-                        dota_id: pendingRequestPayload.dota_id,
-                        discord_link: pendingRequestPayload.discord_link
-                    };
-                    saveJson(STORAGE_PROFILE_KEY, savedProfile);
-                    applyProfileToUI();
-                }
-
-                if (data.request) {
-                    serverRequests = serverRequests.filter(r => !isMyRequest(r));
-                    serverRequests.unshift(data.request);
-                    isServerReachable = true;
-                }
-                renderPlayers();
-                showToast('Готово');
-            } catch (e) {
-                notifyAlert('Не удалось отправить заявку: проверь сервер и API_BASE_URL.');
-            } finally {
-                pendingRequestPayload = null;
+            if (saveToProfile) {
+                savedProfile = {
+                    ...savedProfile,
+                    mmr: pendingRequestPayload.mmr,
+                    behavior_score: pendingRequestPayload.behavior_score,
+                    dota_id: pendingRequestPayload.dota_id,
+                    has_discord: pendingRequestPayload.has_discord,
+                    discord_link: pendingRequestPayload.discord_link
+                };
+                saveJson(STORAGE_PROFILE_KEY, savedProfile);
+                applyProfileToUI();
             }
+
+            serverRequests = serverRequests.filter(r => !isMyRequest(r));
+            serverRequests.unshift(newReq);
+            isServerReachable = true;
+            renderPlayers();
+            showToast('Заявка опубликована (офлайн)');
+            pendingRequestPayload = null;
         }
 
         async function saveProfile() {
@@ -1699,17 +1719,7 @@
             syncProfileHeaderIdentity();
             saveJson(STORAGE_PROFILE_KEY, savedProfile);
 
-            try {
-                const resp = await fetch(`${API_BASE_URL}/api/profile`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                showToast('Готово');
-            } catch (e) {
-                notifyAlert('Сохранено локально, но не удалось синхронизировать с сервером.');
-            }
+            showToast('Профиль сохранён (офлайн)');
         }
 
         syncFilterUI();
@@ -1723,27 +1733,10 @@
             setTimeout(openCreateModal, 200);
         }
 
-        async function inviteToParty(targetOwnerKey) {
-            if (!targetOwnerKey) {
-                showToast('Не удалось определить автора заявки');
-                return;
-            }
-            const senderUsername = normalizeUsername(document.getElementById('profileUsername').value.trim() || savedProfile.tg_username || autoTgUsername) || currentUserLabel;
-            try {
-                const resp = await fetch(`${API_BASE_URL}/api/requests/${encodeURIComponent(targetOwnerKey)}/invite`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        from_user_id: currentUserKey,
-                        from_tg_chat_id: autoTgNumericId,
-                        from_username: senderUsername
-                    })
-                });
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                showToast('Приглашение отправлено в бот!');
-            } catch (e) {
-                notifyAlert('Не удалось отправить приглашение: проверь сервер и API_BASE_URL.');
-            }
+        function inviteToParty(targetOwnerKey) {
+            const target = serverRequests.find(r => (r.owner_key || r.user_id) === targetOwnerKey);
+            const name = target ? target.username : 'игроку';
+            showToast(`Приглашение отправлено ${name} (офлайн)`);
         }
 
         // Обновляем оставшееся время и список раз в 30 сек
