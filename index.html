@@ -42,6 +42,34 @@
             font-weight: 700;
         }
 
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 10px;
+        }
+
+        .header-row h2 {
+            margin-bottom: 0;
+        }
+
+        .btn-create {
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-create:active {
+            background-color: var(--accent-hover);
+        }
+
         .card {
             background-color: var(--card-bg);
             border-radius: 14px;
@@ -50,19 +78,38 @@
             border: 1px solid var(--border);
         }
 
-        /* Позиции в заявке */
+        .card.my-request-card {
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 0 1px rgba(231, 76, 60, 0.25);
+        }
+
+        .my-request-label {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--accent);
+            background: rgba(231, 76, 60, 0.14);
+            border: 1px solid rgba(231, 76, 60, 0.45);
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        /* Позиции в модалке */
         .positions-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            margin-top: 10px;
+            gap: 6px;
+            margin-top: 8px;
         }
 
         .pos-btn {
             background: #2c2c33;
             border: 1px solid transparent;
             color: var(--text-main);
-            padding: 10px 4px;
+            padding: 9px 2px;
             border-radius: 10px;
             font-size: 12px;
             font-weight: 600;
@@ -144,7 +191,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
+            padding: 10px 0;
             border-bottom: 1px solid var(--border);
         }
 
@@ -189,16 +236,38 @@
             background-color: var(--accent);
             color: white;
             border: none;
-            padding: 14px;
+            padding: 13px;
             border-radius: 12px;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            margin-top: 10px;
         }
 
         .btn-primary:active {
             background-color: var(--accent-hover);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            background-color: #2c2c33;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-secondary:active {
+            background-color: #3a3a42;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
         }
 
         input[type="text"], input[type="number"], textarea {
@@ -206,9 +275,9 @@
             background: #2c2c33;
             border: 1px solid var(--border);
             color: white;
-            padding: 12px;
+            padding: 11px 12px;
             border-radius: 10px;
-            margin-top: 8px;
+            margin-top: 6px;
             font-size: 14px;
             outline: none;
         }
@@ -216,6 +285,13 @@
         input[readonly] {
             opacity: 0.85;
             color: #c7c7cc;
+        }
+
+        .field-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 12px;
         }
 
         .contact-toggle-item {
@@ -329,62 +405,59 @@
             color: #6f6f77;
             margin-left: 6px;
         }
+
+        /* Модальные окна */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 200;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-sheet {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 460px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 18px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
     </style>
 </head>
 <body>
 
     <div class="container">
 
-        <!-- ВКЛАДКА 1: МОЯ ЗАЯВКА -->
-        <div id="tab-request" class="tab-content active">
-            <h2>Моя заявка в пати</h2>
-
-            <div class="card">
-                <label style="font-size: 14px; color: var(--text-muted);">На каких позициях играешь? (можно несколько)</label>
-                <div class="positions-grid" id="positions">
-                    <div class="pos-btn" data-pos="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></div>
-                    <div class="pos-btn" data-pos="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></div>
-                    <div class="pos-btn" data-pos="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></div>
-                    <div class="pos-btn" data-pos="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></div>
-                    <div class="pos-btn" data-pos="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></div>
-                </div>
+        <!-- ВКЛАДКА 1: ПОИСК ПАТИ -->
+        <div id="tab-search" class="tab-content active">
+            <div class="header-row">
+                <h2>Поиск пати</h2>
+                <button type="button" class="btn-create" onclick="openCreateModal()">+ Создать</button>
             </div>
-
-            <div class="card">
-                <div class="toggle-row">
-                    <div>
-                        <div style="font-weight: 500;">Микрофон</div>
-                        <div style="font-size: 12px; color: var(--text-muted);">Могу говорить в войсе</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="hasMic" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div class="toggle-row">
-                    <div>
-                        <div style="font-weight: 500;">Discord</div>
-                        <div style="font-size: 12px; color: var(--text-muted);">Пойду в ДС сервер</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="hasDiscord" checked>
-                        <span class="slider"></span>
-                    </label>
-                </div>
-            </div>
-
-            <div class="card">
-                <label style="font-size: 14px; color: var(--text-muted);">Комментарий к заявке</label>
-                <textarea id="comment" rows="3" placeholder="Например: Ищу адекватного +1 в рейтинг, не тильтую..."></textarea>
-            </div>
-
-            <button class="btn-primary" onclick="saveRequest()">Опубликовать заявку</button>
-        </div>
-
-        <!-- ВКЛАДКА 2: ПОИСК -->
-        <div id="tab-search" class="tab-content">
-            <h2>Поиск тиммейтов</h2>
 
             <div class="card" style="padding: 12px;">
                 <span class="filter-section-label">Позиции</span>
@@ -428,7 +501,7 @@
             <div id="playersList"></div>
         </div>
 
-        <!-- ВКЛАДКА 3: МОЙ ПРОФИЛЬ -->
+        <!-- ВКЛАДКА 2: МОЙ ПРОФИЛЬ -->
         <div id="tab-profile" class="tab-content">
             <h2>Мой профиль</h2>
 
@@ -443,28 +516,28 @@
             </div>
 
             <div class="card">
-                <label style="font-size: 14px; color: var(--text-muted);">
+                <label class="field-label" style="margin-top: 0;">
                     Telegram (подтягивается автоматически)<span class="required-star">*</span>
                 </label>
                 <input type="text" id="tgAuto" readonly placeholder="Не указан @username в Telegram">
 
-                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">
+                <label class="field-label">
                     Твой MMR<span class="required-star">*</span>
                 </label>
                 <input type="number" id="userMmr" min="0" placeholder="Например: 3500" required>
 
-                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">
+                <label class="field-label">
                     Порядочность (0–12000)<span class="required-star">*</span>
                 </label>
                 <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500" required>
 
-                <label style="font-size: 14px; color: var(--text-muted); display: block; margin-top: 12px;">
+                <label class="field-label">
                     Friend ID (Steam / Dota 2)<span class="required-star">*</span>
                 </label>
                 <input type="text" id="friendId" placeholder="Например: 123456789" required>
 
                 <div style="margin-top: 14px;">
-                    <label style="font-size: 14px; color: var(--text-muted);">
+                    <label class="field-label" style="margin-top: 0;">
                         Discord для связи <span class="optional-tag">(необязательно)</span>
                     </label>
                     <div class="contact-toggle-item">
@@ -477,7 +550,7 @@
                     </div>
 
                     <div id="dsField" class="contact-field">
-                        <label style="font-size: 13px; color: var(--text-muted);">Ссылка или ник в Discord</label>
+                        <label class="field-label" style="margin-top: 0;">Ссылка или ник в Discord</label>
                         <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
                     </div>
                 </div>
@@ -488,12 +561,9 @@
 
     </div>
 
+    <!-- НИЖНЕЕ МЕНЮ (только Поиск пати и Мой профиль) -->
     <div class="bottom-nav">
-        <div class="nav-item active" onclick="switchTab('request', this)">
-            <div class="nav-icon">📝</div>
-            <div>Моя заявка</div>
-        </div>
-        <div class="nav-item" onclick="switchTab('search', this)">
+        <div class="nav-item active" onclick="switchTab('search', this)">
             <div class="nav-icon">🔍</div>
             <div>Поиск пати</div>
         </div>
@@ -503,9 +573,94 @@
         </div>
     </div>
 
+    <!-- МОДАЛКА: СОЗДАНИЕ ЗАЯВКИ -->
+    <div id="createRequestModal" class="modal-overlay">
+        <div class="modal-sheet">
+            <div class="modal-title">Создать заявку</div>
+            <div class="modal-subtitle">Данные подтянулись из профиля — можешь поменять их для этой заявки.</div>
+
+            <label class="field-label" style="margin-top: 0;">Позиции (можно несколько)<span class="required-star">*</span></label>
+            <div class="positions-grid" id="modalPositions">
+                <div class="pos-btn" data-pos="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></div>
+                <div class="pos-btn" data-pos="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></div>
+                <div class="pos-btn" data-pos="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></div>
+                <div class="pos-btn" data-pos="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></div>
+                <div class="pos-btn" data-pos="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></div>
+            </div>
+
+            <div class="filter-range-row" style="margin-top: 12px; margin-bottom: 0;">
+                <div>
+                    <label class="field-label" style="margin-top: 0;">MMR<span class="required-star">*</span></label>
+                    <input type="number" id="reqMmr" min="0" placeholder="3500">
+                </div>
+                <div>
+                    <label class="field-label" style="margin-top: 0;">Порядочность<span class="required-star">*</span></label>
+                    <input type="number" id="reqBehavior" min="0" max="12000" placeholder="10500">
+                </div>
+            </div>
+
+            <label class="field-label">Friend ID (Steam / Dota 2)<span class="required-star">*</span></label>
+            <input type="text" id="reqFriendId" placeholder="Например: 123456789">
+
+            <div style="margin-top: 12px;">
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 500; font-size: 14px;">Микрофон</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Могу говорить в войсе</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="reqHasMic" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-row">
+                    <div>
+                        <div style="font-weight: 500; font-size: 14px;">Discord</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Пойду в ДС сервер</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="reqHasDiscord">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div id="reqDsField" class="contact-field">
+                <label class="field-label" style="margin-top: 0;">Ссылка или ник в Discord</label>
+                <input type="text" id="reqDsLink" placeholder="Например: https://discord.gg/... или nickname">
+            </div>
+
+            <label class="field-label">Комментарий к заявке</label>
+            <textarea id="reqComment" rows="3" placeholder="Например: Ищу адекватного +1 в рейтинг, не тильтую..."></textarea>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeCreateModal()">Отмена</button>
+                <button type="button" class="btn-primary" onclick="submitCreateRequest()">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА: СОХРАНИТЬ ДАННЫЕ В ПРОФИЛЬ? -->
+    <div id="saveProfilePromptModal" class="modal-overlay">
+        <div class="modal-sheet">
+            <div class="modal-title">Сохранить эти данные в профиль?</div>
+            <div class="modal-subtitle">
+                В твоём профиле не хватает части данных, которые ты указал в заявке. Сохранить их, чтобы в следующий раз они подставлялись автоматически?
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="finishRequest(false)">Нет</button>
+                <button type="button" class="btn-primary" onclick="finishRequest(true)">Да</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
+
+        const STORAGE_PROFILE_KEY = 'dota_pf_profile_v1';
+        const STORAGE_MY_REQUEST_KEY = 'dota_pf_my_request_v1';
 
         let autoTgUsername = '';
         let autoTgId = '';
@@ -523,6 +678,36 @@
             document.getElementById('tgAuto').value = 'Открой через Telegram для автозаполнения';
         }
 
+        const currentUserKey = autoTgId ? `id:${autoTgId}` : (autoTgUsername || 'local_me');
+        const currentUserLabel = autoTgUsername || (autoTgId ? `id:${autoTgId}` : 'Вы');
+
+        // Локальное состояние профиля и pending-заявки
+        let savedProfile = loadJson(STORAGE_PROFILE_KEY, {
+            mmr: '',
+            behavior_score: '',
+            friend_id: '',
+            discord_enabled: false,
+            discord_link: ''
+        });
+
+        let myLocalRequest = loadJson(STORAGE_MY_REQUEST_KEY, null);
+        let pendingRequestPayload = null;
+
+        function loadJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function saveJson(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (e) {}
+        }
+
         // Тумблер Discord в профиле
         const toggleDs = document.getElementById('toggleDs');
         const dsField = document.getElementById('dsField');
@@ -530,18 +715,37 @@
         function syncDsField() {
             dsField.classList.toggle('visible', toggleDs.checked);
         }
-
         toggleDs.addEventListener('change', syncDsField);
-        syncDsField();
 
-        // Выбор позиций в заявке
-        document.querySelectorAll('.pos-btn').forEach(btn => {
+        // Тумблер Discord в модалке создания заявки
+        const reqHasDiscord = document.getElementById('reqHasDiscord');
+        const reqDsField = document.getElementById('reqDsField');
+
+        function syncReqDsField() {
+            reqDsField.classList.toggle('visible', reqHasDiscord.checked);
+        }
+        reqHasDiscord.addEventListener('change', syncReqDsField);
+
+        // Применяем сохранённый профиль в поля вкладки "Мой профиль"
+        function applyProfileToUI() {
+            document.getElementById('userMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null ? savedProfile.mmr : '';
+            document.getElementById('behaviorScore').value = savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null ? savedProfile.behavior_score : '';
+            document.getElementById('friendId').value = savedProfile.friend_id || '';
+            toggleDs.checked = Boolean(savedProfile.discord_enabled);
+            document.getElementById('dsLink').value = savedProfile.discord_link || '';
+            syncDsField();
+        }
+        applyProfileToUI();
+
+        // Выбор позиций в модалке
+        document.querySelectorAll('#modalPositions .pos-btn').forEach(btn => {
             btn.addEventListener('click', () => btn.classList.toggle('active'));
         });
 
-        // Тестовые заявки (позже заменишь на загрузку с бэкенда/БД)
-        const players = [
+        // Тестовые заявки других игроков
+        const otherPlayers = [
             {
+                owner_key: 'demo_1',
                 username: '@dota_enjoyer',
                 mmr: 4200,
                 behavior_score: 11200,
@@ -551,6 +755,7 @@
                 comment: 'Ищу саппорта 4/5 для поднятия птс, играю с 19:00 по МСК.'
             },
             {
+                owner_key: 'demo_2',
                 username: '@axe_offlane',
                 mmr: 3650,
                 behavior_score: 9800,
@@ -560,6 +765,7 @@
                 comment: 'Тройка, коллю смоки и темп. Нужна четвёрка с микро.'
             },
             {
+                owner_key: 'demo_3',
                 username: '@rubick_enjoy',
                 mmr: 3900,
                 behavior_score: 8500,
@@ -569,6 +775,7 @@
                 comment: 'Могу закрыть 4 или 5, общаюсь только в войсе Доты.'
             },
             {
+                owner_key: 'demo_4',
                 username: '@pos4_gamer',
                 mmr: 4500,
                 behavior_score: 12000,
@@ -588,9 +795,9 @@
         };
 
         // Состояние фильтров
-        let selectedPositionsFilter = new Set(); // пустой = Все
-        let micFilter = 'all'; // 'all' | 'yes' | 'no'
-        let dsFilter = 'all';  // 'all' | 'yes' | 'no'
+        let selectedPositionsFilter = new Set();
+        let micFilter = 'all';
+        let dsFilter = 'all';
 
         const filterMmrMinEl = document.getElementById('filterMmrMin');
         const filterMmrMaxEl = document.getElementById('filterMmrMax');
@@ -686,13 +893,29 @@
                 : 'Фильтры: ' + parts.join(' • ');
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getAllPlayers() {
+            const list = [...otherPlayers];
+            if (myLocalRequest) {
+                list.unshift(myLocalRequest);
+            }
+            return list;
+        }
+
         function renderPlayers() {
             const list = document.getElementById('playersList');
             const mmrMin = parseOptionalNumber(filterMmrMinEl.value);
             const mmrMax = parseOptionalNumber(filterMmrMaxEl.value);
             const behaviorMin = parseOptionalNumber(filterBehaviorMinEl.value);
 
-            const filtered = players.filter(p => {
+            const filtered = getAllPlayers().filter(p => {
                 const matchPos = selectedPositionsFilter.size === 0
                     || p.positions.some(pos => selectedPositionsFilter.has(pos));
                 const matchMmrMin = mmrMin === null || p.mmr >= mmrMin;
@@ -715,6 +938,9 @@
             }
 
             list.innerHTML = filtered.map(p => {
+                // Пометка и обводка отображаются ТОЛЬКО для самого владельца заявки
+                const isMine = p.owner_key === currentUserKey;
+
                 const badges = [
                     ...p.positions.map(pos => {
                         const isMatch = selectedPositionsFilter.has(pos);
@@ -726,14 +952,18 @@
                 ];
 
                 return `
-                    <div class="card">
+                    <div class="card ${isMine ? 'my-request-card' : ''}">
+                        ${isMine ? '<div class="my-request-label">Твоя заявка:</div>' : ''}
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <strong>${p.username}</strong>
-                            <span style="color: var(--accent); font-weight: bold;">${p.mmr} MMR</span>
+                            <strong>${escapeHtml(p.username)}</strong>
+                            <span style="color: var(--accent); font-weight: bold;">${escapeHtml(p.mmr)} MMR</span>
                         </div>
                         <div style="margin: 8px 0;">${badges.join('')}</div>
-                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">${p.comment}</p>
-                        <button class="btn-primary" style="padding: 10px; font-size: 14px;" onclick="tg.showAlert('Приглашение отправлено ${p.username}!')">Позвать в пати</button>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">${escapeHtml(p.comment || 'Без комментария')}</p>
+                        ${isMine
+                            ? `<button class="btn-secondary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="openCreateModal()">Изменить заявку</button>`
+                            : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="tg.showAlert('Приглашение отправлено ${escapeHtml(p.username)}!')">Позвать в пати</button>`
+                        }
                     </div>
                 `;
             }).join('');
@@ -746,8 +976,41 @@
             navEl.classList.add('active');
         }
 
-        function saveRequest() {
-            const selectedPositions = Array.from(document.querySelectorAll('.pos-btn.active'))
+        // Открытие модалки создания заявки с автоподстановкой из профиля
+        function openCreateModal() {
+            document.getElementById('reqMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null ? savedProfile.mmr : '';
+            document.getElementById('reqBehavior').value = savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null ? savedProfile.behavior_score : '';
+            document.getElementById('reqFriendId').value = savedProfile.friend_id || '';
+            document.getElementById('reqHasDiscord').checked = Boolean(savedProfile.discord_enabled);
+            document.getElementById('reqDsLink').value = savedProfile.discord_link || '';
+            syncReqDsField();
+
+            // Если уже есть активная заявка — подставим выбранные позиции и коммент
+            const activePositions = new Set(myLocalRequest ? myLocalRequest.positions : []);
+            document.querySelectorAll('#modalPositions .pos-btn').forEach(btn => {
+                btn.classList.toggle('active', activePositions.has(btn.getAttribute('data-pos')));
+            });
+            document.getElementById('reqHasMic').checked = myLocalRequest ? Boolean(myLocalRequest.mic) : true;
+            document.getElementById('reqComment').value = myLocalRequest ? (myLocalRequest.comment || '') : '';
+
+            document.getElementById('createRequestModal').classList.add('open');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createRequestModal').classList.remove('open');
+        }
+
+        function isProfileMissingData(req) {
+            const missingMmr = savedProfile.mmr === '' || savedProfile.mmr === null || savedProfile.mmr === undefined;
+            const missingBehavior = savedProfile.behavior_score === '' || savedProfile.behavior_score === null || savedProfile.behavior_score === undefined;
+            const missingFriendId = !savedProfile.friend_id || savedProfile.friend_id.trim() === '';
+            const missingDiscord = req.discord && !savedProfile.discord_link && req.discord_link !== '';
+
+            return missingMmr || missingBehavior || missingFriendId || missingDiscord;
+        }
+
+        function submitCreateRequest() {
+            const selectedPositions = Array.from(document.querySelectorAll('#modalPositions .pos-btn.active'))
                 .map(btn => btn.getAttribute('data-pos'));
 
             if (selectedPositions.length === 0) {
@@ -755,15 +1018,79 @@
                 return;
             }
 
-            const data = {
+            const mmrRaw = document.getElementById('reqMmr').value.trim();
+            const behaviorRaw = document.getElementById('reqBehavior').value.trim();
+            const friendIdRaw = document.getElementById('reqFriendId').value.trim();
+            const dsEnabled = document.getElementById('reqHasDiscord').checked;
+            const dsLinkRaw = dsEnabled ? document.getElementById('reqDsLink').value.trim() : '';
+
+            if (mmrRaw === '' || isNaN(Number(mmrRaw)) || Number(mmrRaw) < 0) {
+                tg.showAlert('Укажи корректный MMR!');
+                return;
+            }
+            if (behaviorRaw === '' || isNaN(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
+                tg.showAlert('Укажи порядочность от 0 до 12000!');
+                return;
+            }
+            if (friendIdRaw === '') {
+                tg.showAlert('Укажи Friend ID (Steam / Dota 2)!');
+                return;
+            }
+
+            pendingRequestPayload = {
                 type: 'request',
+                owner_key: currentUserKey,
+                username: currentUserLabel,
                 positions: selectedPositions,
-                mic: document.getElementById('hasMic').checked,
-                discord: document.getElementById('hasDiscord').checked,
-                comment: document.getElementById('comment').value
+                mmr: Number(mmrRaw),
+                behavior_score: Number(behaviorRaw),
+                friend_id: friendIdRaw,
+                mic: document.getElementById('reqHasMic').checked,
+                discord: dsEnabled,
+                discord_link: dsLinkRaw,
+                comment: document.getElementById('reqComment').value.trim(),
+                save_to_profile: false
             };
 
-            tg.sendData(JSON.stringify(data));
+            closeCreateModal();
+
+            // Если в профиле не хватает этих данных — спрашиваем отдельным окошком [Да / Нет]
+            if (isProfileMissingData(pendingRequestPayload)) {
+                document.getElementById('saveProfilePromptModal').classList.add('open');
+            } else {
+                finishRequest(false);
+            }
+        }
+
+        function finishRequest(saveToProfile) {
+            document.getElementById('saveProfilePromptModal').classList.remove('open');
+            if (!pendingRequestPayload) return;
+
+            pendingRequestPayload.save_to_profile = saveToProfile;
+
+            if (saveToProfile) {
+                savedProfile = {
+                    mmr: pendingRequestPayload.mmr,
+                    behavior_score: pendingRequestPayload.behavior_score,
+                    friend_id: pendingRequestPayload.friend_id,
+                    discord_enabled: pendingRequestPayload.discord,
+                    discord_link: pendingRequestPayload.discord_link
+                };
+                saveJson(STORAGE_PROFILE_KEY, savedProfile);
+                applyProfileToUI();
+            }
+
+            // Сохраняем локально, чтобы в "Поиск пати" сразу показать её в обводке с подписью "Твоя заявка:"
+            myLocalRequest = { ...pendingRequestPayload };
+            saveJson(STORAGE_MY_REQUEST_KEY, myLocalRequest);
+            renderPlayers();
+
+            // Отправляем в бота (приходит ко всем, без приватной пометки)
+            const dataToSend = { ...pendingRequestPayload };
+            delete dataToSend.owner_key;
+            tg.sendData(JSON.stringify(dataToSend));
+
+            pendingRequestPayload = null;
         }
 
         function saveProfile() {
@@ -771,21 +1098,29 @@
             const behaviorRaw = document.getElementById('behaviorScore').value.trim();
             const friendIdRaw = document.getElementById('friendId').value.trim();
             const dsEnabled = toggleDs.checked;
+            const dsLinkRaw = dsEnabled ? document.getElementById('dsLink').value.trim() : '';
 
             if (mmrRaw === '' || isNaN(Number(mmrRaw)) || Number(mmrRaw) < 0) {
                 tg.showAlert('Укажи корректный MMR (обязательное поле)!');
                 return;
             }
-
             if (behaviorRaw === '' || isNaN(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
                 tg.showAlert('Укажи порядочность от 0 до 12000 (обязательное поле)!');
                 return;
             }
-
             if (friendIdRaw === '') {
                 tg.showAlert('Укажи Friend ID (Steam / Dota 2)!');
                 return;
             }
+
+            savedProfile = {
+                mmr: Number(mmrRaw),
+                behavior_score: Number(behaviorRaw),
+                friend_id: friendIdRaw,
+                discord_enabled: dsEnabled,
+                discord_link: dsLinkRaw
+            };
+            saveJson(STORAGE_PROFILE_KEY, savedProfile);
 
             const data = {
                 type: 'profile',
@@ -793,12 +1128,12 @@
                     username: autoTgUsername,
                     id: autoTgId
                 },
-                mmr: Number(mmrRaw),
-                behavior_score: Number(behaviorRaw),
-                friend_id: friendIdRaw,
+                mmr: savedProfile.mmr,
+                behavior_score: savedProfile.behavior_score,
+                friend_id: savedProfile.friend_id,
                 discord: {
                     enabled: dsEnabled,
-                    link: dsEnabled ? document.getElementById('dsLink').value.trim() : ''
+                    link: dsLinkRaw
                 }
             };
 

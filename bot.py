@@ -25,7 +25,7 @@ async def cmd_start(message: types.Message):
     )
     await message.answer(
         "Йо! Это приложение для поиска пати в Dota 2.\n"
-        "Нажми кнопку ниже, чтобы настроить профиль, выбрать позиции и найти тиммейтов.",
+        "Нажми кнопку ниже, чтобы открыть поиск пати и профиль.",
         reply_markup=kb
     )
 
@@ -40,18 +40,50 @@ async def handle_web_app_data(message: types.Message):
         users_db[user_id] = {}
 
     if data.get("type") == "request":
-        users_db[user_id]["request"] = data
+        users_db[user_id]["request"] = {
+            "user_id": user_id,
+            "username": tg_username,
+            "positions": data.get("positions", []),
+            "mmr": data.get("mmr"),
+            "behavior_score": data.get("behavior_score"),
+            "friend_id": data.get("friend_id"),
+            "mic": data.get("mic"),
+            "discord": data.get("discord"),
+            "discord_link": data.get("discord_link", ""),
+            "comment": data.get("comment", ""),
+        }
+
+        profile_saved_note = ""
+        if data.get("save_to_profile"):
+            users_db[user_id]["profile"] = {
+                "telegram": {"id": user_id, "username": tg_username},
+                "mmr": data.get("mmr"),
+                "behavior_score": data.get("behavior_score"),
+                "friend_id": data.get("friend_id"),
+                "discord": {
+                    "enabled": bool(data.get("discord")),
+                    "link": data.get("discord_link", ""),
+                },
+            }
+            profile_saved_note = "\n\n💾 <i>Данные также сохранены в твой профиль!</i>"
+
         positions = ", ".join(data.get("positions", []))
         mic = "✅ Есть" if data.get("mic") else "❌ Нет"
         ds = "✅ Есть" if data.get("discord") else "❌ Нет"
+        ds_link = f" ({data.get('discord_link')})" if data.get("discord") and data.get("discord_link") else ""
         comment = data.get("comment") or "Без комментария"
 
         await message.answer(
-            f"<b>✅ Твоя заявка обновлена!</b>\n\n"
+            f"<b>✅ Заявка отправлена в общий поиск!</b>\n\n"
+            f"✈️ Telegram: {tg_username}\n"
             f"🎯 Позиции: {positions}\n"
+            f"🏆 MMR: {data.get('mmr')}\n"
+            f"⭐ Порядочность: {data.get('behavior_score')}\n"
+            f"🆔 Friend ID: {data.get('friend_id')}\n"
             f"🎤 Микрофон: {mic}\n"
-            f"🎧 Discord: {ds}\n"
-            f"💬 Коммент: {comment}",
+            f"🎧 Discord: {ds}{ds_link}\n"
+            f"💬 Коммент: {comment}"
+            f"{profile_saved_note}",
             parse_mode="HTML"
         )
 
@@ -68,7 +100,6 @@ async def handle_web_app_data(message: types.Message):
             )
             return
 
-        # Гарантированно сохраняем актуальный Telegram пользователя из самого апдейта
         data["telegram"] = {
             "id": user_id,
             "username": tg_username
