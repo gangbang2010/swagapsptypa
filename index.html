@@ -769,8 +769,21 @@
             </div>
 
             <div class="card">
-                <label class="field-label" style="margin-top: 0;">
-                    Telegram (подтягивается автоматически)<span class="required-star">*</span>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                    <label class="field-label" style="margin-top: 0;">
+                        Ник в поиске пати<span class="required-star">*</span>
+                    </label>
+                    <button type="button" class="filter-chip" style="padding:4px 10px; font-size:12px;" onclick="pullTelegramIdentity(true)">Из TG</button>
+                </div>
+                <input type="text" id="profileDisplayName" placeholder="Например: Иван или CarryEnjoyer">
+
+                <label class="field-label">
+                    Telegram @username / контакт<span class="required-star">*</span>
+                </label>
+                <input type="text" id="profileUsername" placeholder="Например: @nickname">
+
+                <label class="field-label">
+                    Статус Telegram WebApp
                 </label>
                 <input type="text" id="tgAuto" readonly placeholder="Не удалось определить Telegram">
 
@@ -961,21 +974,25 @@
         let autoTgUsername = '';
         let autoTgId = '';
         let autoTgNumericId = null;
-        let autoTgDisplayName = 'Игрок';
+        let autoTgDisplayName = '';
 
-        function applyTelegramUserToUI() {
+        function normalizeUsername(raw) {
+            const trimmed = String(raw || '').trim();
+            if (!trimmed) return '';
+            if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('tg://')) {
+                return trimmed;
+            }
+            return trimmed.startsWith('@') ? trimmed : '@' + trimmed;
+        }
+
+        function detectTelegramUser() {
             const user = getTelegramUser();
             if (user) {
                 autoTgId = user.id ? String(user.id) : '';
                 autoTgNumericId = user.id ? Number(user.id) : null;
                 autoTgUsername = user.username ? '@' + user.username : '';
-
                 const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
-                autoTgDisplayName = fullName || autoTgUsername || ('ID: ' + autoTgId);
-
-                document.getElementById('user-name').innerText = autoTgDisplayName;
-                document.getElementById('user-username').innerText = autoTgUsername || ('ID: ' + autoTgId);
-
+                autoTgDisplayName = fullName || autoTgUsername || (autoTgId ? ('ID: ' + autoTgId) : '');
                 const avatarEl = document.getElementById('user-avatar');
                 if (user.photo_url) {
                     const img = document.createElement('img');
@@ -987,17 +1004,51 @@
                     const initial = (user.first_name || user.username || 'D')[0].toUpperCase();
                     avatarEl.innerText = initial;
                 }
-
-                const tgFieldValue = autoTgUsername
-                    ? `${autoTgUsername} (https://t.me/${user.username})`
-                    : `tg://user?id=${autoTgId}`;
-                document.getElementById('tgAuto').value = tgFieldValue;
+                document.getElementById('tgAuto').value = autoTgUsername
+                    ? `TG определил: ${autoTgUsername}`
+                    : (autoTgId ? `TG ID: ${autoTgId} (без @username)` : 'TG подключён');
             } else {
-                document.getElementById('tgAuto').value = 'Открой приложение через Telegram';
+                document.getElementById('tgAuto').value = 'TG не передал данные — можно ввести вручную или нажать «Из TG»';
             }
         }
 
-        applyTelegramUserToUI();
+        function pullTelegramIdentity(forceOverwrite = false) {
+            detectTelegramUser();
+            const nameInput = document.getElementById('profileDisplayName');
+            const userInput = document.getElementById('profileUsername');
+            if (!autoTgDisplayName && !autoTgUsername) {
+                if (forceOverwrite) {
+                    notifyAlert('Telegram WebApp не передал ник или @username. Введи их вручную в профиле.');
+                }
+                return;
+            }
+            if (forceOverwrite || !nameInput.value.trim()) {
+                if (autoTgDisplayName) nameInput.value = autoTgDisplayName;
+            }
+            if (forceOverwrite || !userInput.value.trim()) {
+                if (autoTgUsername) userInput.value = autoTgUsername;
+            }
+            syncProfileHeaderIdentity();
+            if (forceOverwrite) {
+                showToast('Подтянуто из Telegram');
+            }
+        }
+
+        function syncProfileHeaderIdentity() {
+            const nameVal = document.getElementById('profileDisplayName').value.trim() || savedProfile.display_name || autoTgDisplayName || 'Игрок';
+            const userVal = normalizeUsername(document.getElementById('profileUsername').value.trim() || savedProfile.tg_username || autoTgUsername) || '@username';
+            document.getElementById('user-name').innerText = nameVal;
+            document.getElementById('user-username').innerText = userVal;
+        }
+
+        function getCurrentUserLabel() {
+            const nameVal = document.getElementById('profileDisplayName').value.trim() || savedProfile.display_name || '';
+            const userVal = normalizeUsername(document.getElementById('profileUsername').value.trim() || savedProfile.tg_username || '');
+            if (nameVal && userVal && !nameVal.includes('@')) return `${nameVal} (${userVal})`;
+            return userVal || nameVal || autoTgUsername || autoTgDisplayName || 'Игрок';
+        }
+
+        detectTelegramUser();
 
         const STORAGE_DEVICE_USER_KEY = 'dota_pf_device_user_v1';
         function getOrCreateDeviceKey() {
@@ -1020,7 +1071,7 @@
         // иначе уникальный ключ устройства/сессии (НЕ @username и не общий 'local_me'),
         // чтобы заявки других пользователей никогда не помечались как "Твоя заявка:".
         const currentUserKey = autoTgId ? `tg:${autoTgId}` : getOrCreateDeviceKey();
-        const currentUserLabel = autoTgUsername || autoTgDisplayName || 'Вы';
+        let currentUserLabel = autoTgUsername || autoTgDisplayName || 'Вы';
 
         function loadJson(key, fallback) {
             try {
@@ -1038,6 +1089,8 @@
         }
 
         let savedProfile = loadJson(STORAGE_PROFILE_KEY, {
+            display_name: '',
+            tg_username: '',
             mmr: '',
             behavior_score: '',
             dota_id: '',
@@ -1075,12 +1128,18 @@
         });
 
         function applyProfileToUI() {
+            const nameInput = document.getElementById('profileDisplayName');
+            const userInput = document.getElementById('profileUsername');
+            nameInput.value = savedProfile.display_name || autoTgDisplayName || '';
+            userInput.value = savedProfile.tg_username || autoTgUsername || '';
             document.getElementById('userMmr').value = savedProfile.mmr !== '' && savedProfile.mmr !== null && savedProfile.mmr !== undefined ? savedProfile.mmr : '';
             document.getElementById('behaviorScore').value = savedProfile.behavior_score !== '' && savedProfile.behavior_score !== null && savedProfile.behavior_score !== undefined ? savedProfile.behavior_score : '';
             document.getElementById('dotaId').value = savedProfile.dota_id || '';
             document.getElementById('dsLink').value = savedProfile.discord_link || '';
             selectedProfileRole = savedProfile.role ? String(savedProfile.role) : '';
             syncProfileRoleUI();
+            syncProfileHeaderIdentity();
+            currentUserLabel = getCurrentUserLabel();
         }
         applyProfileToUI();
 
@@ -1091,6 +1150,8 @@
                 const data = await resp.json();
                 if (data.profile) {
                     savedProfile = {
+                        display_name: data.profile.display_name || savedProfile.display_name || '',
+                        tg_username: data.profile.tg_username || savedProfile.tg_username || '',
                         mmr: data.profile.mmr,
                         behavior_score: data.profile.behavior_score,
                         dota_id: data.profile.dota_id,
@@ -1152,7 +1213,15 @@
                         selectedPositionsFilter.add(value);
                     }
                 }
-                syncFilterUI();
+                document.getElementById('profileDisplayName').addEventListener('input', () => {
+            syncProfileHeaderIdentity();
+            currentUserLabel = getCurrentUserLabel();
+        });
+        document.getElementById('profileUsername').addEventListener('input', () => {
+            syncProfileHeaderIdentity();
+            currentUserLabel = getCurrentUserLabel();
+        });
+        syncFilterUI();
                 renderPlayers();
             });
         });
@@ -1445,6 +1514,7 @@
                 return;
             }
 
+            currentUserLabel = getCurrentUserLabel();
             pendingRequestPayload = {
                 user_id: currentUserKey,
                 tg_chat_id: autoTgNumericId,
@@ -1531,9 +1601,15 @@
                 return;
             }
 
+            const displayNameVal = document.getElementById('profileDisplayName').value.trim() || autoTgDisplayName || 'Игрок';
+            const tgUsernameVal = normalizeUsername(document.getElementById('profileUsername').value.trim() || autoTgUsername);
+            currentUserLabel = getCurrentUserLabel();
+
             const payload = {
                 user_id: currentUserKey,
                 username: currentUserLabel,
+                display_name: displayNameVal,
+                tg_username: tgUsernameVal || null,
                 mmr: Number(mmrRaw),
                 behavior_score: Number(behaviorRaw),
                 dota_id: dotaIdRaw,
@@ -1542,12 +1618,15 @@
             };
 
             savedProfile = {
+                display_name: displayNameVal,
+                tg_username: tgUsernameVal,
                 mmr: payload.mmr,
                 behavior_score: payload.behavior_score,
                 dota_id: payload.dota_id,
                 discord_link: payload.discord_link,
                 role: selectedProfileRole
             };
+            syncProfileHeaderIdentity();
             saveJson(STORAGE_PROFILE_KEY, savedProfile);
 
             try {
