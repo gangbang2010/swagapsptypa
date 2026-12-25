@@ -106,6 +106,44 @@
                 <button type="button" class="btn-secondary" style="margin-top: 14px; padding: 10px; font-size: 14px;" onclick="openEditIdentityModal()">Изменить</button>
             </div>
 
+            <section class="profile-ad-carousel" data-ad-carousel role="region" aria-label="Тестовые рекламные предложения">
+                <div class="ad-slide is-active" data-ad-slide role="group" aria-roledescription="слайд" aria-label="1 из 3">
+                    <div class="ad-copy">
+                        <div class="ad-eyebrow"><span class="ad-status-dot"></span> ТЕСТОВАЯ РЕКЛАМА <span class="ad-divider">·</span> PARTY FINDER</div>
+                        <h3 class="ad-title">Собери стак на вечер</h3>
+                        <p class="ad-description">Найди тиммейтов под свою роль и MMR.</p>
+                        <button type="button" class="ad-cta" data-ad-action="search">Искать пати <span aria-hidden="true">→</span></button>
+                    </div>
+                    <div class="ad-visual" aria-hidden="true"><span>⚔️</span></div>
+                </div>
+
+                <div class="ad-slide" data-ad-slide role="group" aria-roledescription="слайд" aria-label="2 из 3" aria-hidden="true">
+                    <div class="ad-copy">
+                        <div class="ad-eyebrow"><span class="ad-status-dot"></span> ТЕСТОВАЯ РЕКЛАМА <span class="ad-divider">·</span> COMMUNITY</div>
+                        <h3 class="ad-title">Не играй в соло</h3>
+                        <p class="ad-description">Собери команду для следующей катки.</p>
+                        <button type="button" class="ad-cta" data-ad-action="search">Найти команду <span aria-hidden="true">→</span></button>
+                    </div>
+                    <div class="ad-visual ad-visual-gold" aria-hidden="true"><span>🏆</span></div>
+                </div>
+
+                <div class="ad-slide" data-ad-slide role="group" aria-roledescription="слайд" aria-label="3 из 3" aria-hidden="true">
+                    <div class="ad-copy">
+                        <div class="ad-eyebrow"><span class="ad-status-dot"></span> ТЕСТОВАЯ РЕКЛАМА <span class="ad-divider">·</span> TEAM UP</div>
+                        <h3 class="ad-title">Связь решает</h3>
+                        <p class="ad-description">Подбери игроков с микрофоном и Discord.</p>
+                        <button type="button" class="ad-cta" data-ad-action="search">Подобрать игроков <span aria-hidden="true">→</span></button>
+                    </div>
+                    <div class="ad-visual ad-visual-blue" aria-hidden="true"><span>🎙️</span></div>
+                </div>
+
+                <div class="ad-indicators" role="group" aria-label="Выбрать объявление">
+                    <button type="button" class="ad-indicator is-active" data-ad-indicator="0" aria-label="Объявление 1" aria-current="true"></button>
+                    <button type="button" class="ad-indicator" data-ad-indicator="1" aria-label="Объявление 2"></button>
+                    <button type="button" class="ad-indicator" data-ad-indicator="2" aria-label="Объявление 3"></button>
+                </div>
+            </section>
+
             <div class="card">
                 <label class="field-label" style="margin-top: 0;">
                     Основная роль
@@ -267,6 +305,7 @@
     </div>
 
     <script src="js/app.js"></script>
+    <script src="js/ads.js"></script>
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/profile.js"></script>
