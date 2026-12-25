@@ -1,4 +1,4 @@
-// РћС„Р»Р°Р№РЅ-СЂРµР¶РёРј СЃ С‚РµСЃС‚РѕРІС‹РјРё РёРіСЂРѕРєР°РјРё (Р±РµР· СЃРµСЂРІРµСЂР° Рё С‚СѓРЅРЅРµР»РµР№)
+// Офлайн-режим с тестовыми игроками (без сервера и туннелей)
         const STORAGE_REQUESTS_KEY = 'dota_pf_mock_requests_v1';
 
         const MOCK_PLAYERS = [
@@ -13,7 +13,7 @@
                 mic: true,
                 has_discord: true,
                 discord_link: 'miracle_fan#0001',
-                comment: 'РС‰Сѓ СЃРёР»СЊРЅРѕРіРѕ СЃР°РїРїРѕСЂС‚Р° РІ СЂРµР№С‚РёРЅРі, Р±РµР· С‚РѕРєСЃРёС‡РЅРѕСЃС‚Рё.',
+                comment: 'Ищу сильного саппорта в рейтинг, без токсичности.',
                 created_at: Math.floor(Date.now() / 1000) - 900,
                 expires_at: Math.floor(Date.now() / 1000) + 2700
             },
@@ -28,7 +28,7 @@
                 mic: true,
                 has_discord: false,
                 discord_link: '',
-                comment: 'Р’Р°СЂРґС‹, СЃС‚Р°РєРё, РєРѕР»Р»С‹. РРіСЂР°СЋ С‚РѕР»СЊРєРѕ РІ РІРѕР№СЃРµ РўР“.',
+                comment: 'Варды, стаки, коллы. Играю только в войсе ТГ.',
                 created_at: Math.floor(Date.now() / 1000) - 1500,
                 expires_at: Math.floor(Date.now() / 1000) + 2100
             },
@@ -43,7 +43,7 @@
                 mic: false,
                 has_discord: true,
                 discord_link: 'https://discord.gg/dota-test',
-                comment: 'Р‘РµСЂСѓ РёРЅРёС†РёР°С‚РѕСЂРѕРІ, РјРѕРіСѓ РїРѕР№С‚Рё РІ С‚СѓСЂР±Рѕ РёР»Рё СЂРµР№С‚РёРЅРі.',
+                comment: 'Беру инициаторов, могу пойти в турбо или рейтинг.',
                 created_at: Math.floor(Date.now() / 1000) - 2400,
                 expires_at: Math.floor(Date.now() / 1000) + 1200
             }
@@ -76,7 +76,7 @@
         }
 
         let toastTimer = null;
-        function showToast(text = 'Р“РѕС‚РѕРІРѕ') {
+        function showToast(text = 'Готово') {
             const el = document.getElementById('toastBanner');
             el.textContent = text;
             el.classList.add('show');
@@ -102,7 +102,7 @@
                     const userJson = params.get('user');
                     if (userJson) return JSON.parse(userJson);
                 } catch (e) {
-                    console.warn('РќРµ СѓРґР°Р»РѕСЃСЊ СЂР°Р·РѕР±СЂР°С‚СЊ Telegram initData:', e);
+                    console.warn('Не удалось разобрать Telegram initData:', e);
                 }
             }
             return null;
@@ -129,7 +129,7 @@
                 autoTgNumericId = null;
                 autoTgUsername = '';
                 autoTgDisplayName = '';
-                console.warn('Telegram WebApp user РЅРµ РїРѕР»СѓС‡РµРЅ. РџСЂРѕРІРµСЂСЊ Р·Р°РїСѓСЃРє Mini App С‡РµСЂРµР· РєРЅРѕРїРєСѓ web_app.');
+                console.warn('Telegram WebApp user не получен. Проверь запуск Mini App через кнопку web_app.');
                 return false;
             }
 
@@ -144,7 +144,7 @@
                 if (user.photo_url) {
                     const img = document.createElement('img');
                     img.src = user.photo_url;
-                    img.alt = 'РђРІР°С‚Р°СЂ Telegram';
+                    img.alt = 'Аватар Telegram';
                     avatarEl.innerHTML = '';
                     avatarEl.appendChild(img);
                 } else {
@@ -154,13 +154,13 @@
             return true;
         }
 
-        // Telegram РїРµСЂРµРґР°С‘С‚ username С‚РѕР»СЊРєРѕ РµСЃР»Рё РѕРЅ РїСѓР±Р»РёС‡РЅРѕ Р·Р°РґР°РЅ Сѓ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ.
-        // РќРµ РїРѕРґСЃС‚Р°РІР»СЏРµРј С„РёРєС‚РёРІРЅС‹Р№ @username Рё РЅРµ СЃРѕС…СЂР°РЅСЏРµРј РІСЂСѓС‡РЅСѓСЋ РІРІРµРґС‘РЅРЅС‹Р№ С‡СѓР¶РѕР№ РЅРёРє.
+        // Telegram передаёт username только если он публично задан у пользователя.
+        // Не подставляем фиктивный @username и не сохраняем вручную введённый чужой ник.
         function syncTelegramIdentityToProfile() {
             if (typeof savedProfile === 'undefined' || !savedProfile) return;
             savedProfile.tg_username = autoTgUsername || '';
             if (!savedProfile.display_name) {
-                savedProfile.display_name = autoTgDisplayName || 'РРіСЂРѕРє';
+                savedProfile.display_name = autoTgDisplayName || 'Игрок';
             }
             saveJson(STORAGE_PROFILE_KEY, savedProfile);
         }
@@ -168,8 +168,8 @@
         function syncProfileHeaderIdentity() {
             const nameEl = document.getElementById('user-name');
             const userEl = document.getElementById('user-username');
-            const nameVal = savedProfile.display_name || autoTgDisplayName || 'РРіСЂРѕРє';
-            const userVal = normalizeUsername(autoTgUsername || savedProfile.tg_username) || 'Telegram username РЅРµ Р·Р°РґР°РЅ';
+            const nameVal = savedProfile.display_name || autoTgDisplayName || 'Игрок';
+            const userVal = normalizeUsername(autoTgUsername || savedProfile.tg_username) || 'Telegram username не задан';
             if (nameEl) nameEl.innerText = nameVal;
             if (userEl) userEl.innerText = userVal;
         }
@@ -177,8 +177,8 @@
         function openEditIdentityModal() {
             const hasTelegramUser = detectTelegramUser();
             if (hasTelegramUser) {
-                if (!savedProfile.display_name || savedProfile.display_name === 'РРіСЂРѕРє') {
-                    savedProfile.display_name = autoTgDisplayName || 'РРіСЂРѕРє';
+                if (!savedProfile.display_name || savedProfile.display_name === 'Игрок') {
+                    savedProfile.display_name = autoTgDisplayName || 'Игрок';
                 }
                 savedProfile.tg_username = autoTgUsername || '';
                 saveJson(STORAGE_PROFILE_KEY, savedProfile);
@@ -195,15 +195,15 @@
                 : null;
 
             if (!webApp) {
-                status.textContent = 'Telegram WebApp API РЅРµ РѕР±РЅР°СЂСѓР¶РµРЅ. РћС‚РєСЂРѕР№ РїСЂРёР»РѕР¶РµРЅРёРµ РєРЅРѕРїРєРѕР№ В«РћС‚РєСЂС‹С‚СЊ РїРѕРёСЃРє РїР°С‚РёВ» РІ Р»РёС‡РЅРѕРј С‡Р°С‚Рµ СЃ Р±РѕС‚РѕРј, Р° РЅРµ РѕР±С‹С‡РЅРѕР№ СЃСЃС‹Р»РєРѕР№.';
+                status.textContent = 'Telegram WebApp API не обнаружен. Открой приложение кнопкой «Открыть поиск пати» в личном чате с ботом, а не обычной ссылкой.';
             } else if (!webApp.initData) {
-                status.textContent = 'Telegram WebApp РѕР±РЅР°СЂСѓР¶РµРЅ, РЅРѕ initData РїСѓСЃС‚РѕР№. РџСЂРѕРІРµСЂСЊ СЃРїРѕСЃРѕР± Р·Р°РїСѓСЃРєР° Mini App Рё РЅР°СЃС‚СЂРѕР№РєРё РєРЅРѕРїРєРё Сѓ Р±РѕС‚Р°.';
+                status.textContent = 'Telegram WebApp обнаружен, но initData пустой. Проверь способ запуска Mini App и настройки кнопки у бота.';
             } else if (!hasTelegramUser) {
-                status.textContent = 'Telegram РїРµСЂРµРґР°Р» initData, РЅРѕ РІ РЅС‘Рј РЅРµС‚ РґР°РЅРЅС‹С… РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ. РќСѓР¶РЅР° РїСЂРѕРІРµСЂРєР° Р·Р°РїСѓСЃРєР° Рё РєР»РёРµРЅС‚СЃРєРѕР№ РІРµСЂСЃРёРё Telegram.';
+                status.textContent = 'Telegram передал initData, но в нём нет данных пользователя. Нужна проверка запуска и клиентской версии Telegram.';
             } else if (!autoTgUsername) {
-                status.textContent = 'РРјСЏ Рё ID РїРѕР»СѓС‡РµРЅС‹. РЈ Р°РєРєР°СѓРЅС‚Р° РЅРµ Р·Р°РґР°РЅ РїСѓР±Р»РёС‡РЅС‹Р№ Telegram @username, РїРѕСЌС‚РѕРјСѓ Telegram РµРіРѕ РЅРµ РїРµСЂРµРґР°С‘С‚.';
+                status.textContent = 'Имя и ID получены. У аккаунта не задан публичный Telegram @username, поэтому Telegram его не передаёт.';
             } else {
-                status.textContent = 'Р”Р°РЅРЅС‹Рµ СѓСЃРїРµС€РЅРѕ РїРѕР»СѓС‡РµРЅС‹ РёР· Telegram.';
+                status.textContent = 'Данные успешно получены из Telegram.';
             }
 
             document.getElementById('editIdentityModal').classList.add('open');
@@ -214,7 +214,7 @@
         }
 
         function saveIdentityModal() {
-            const displayNameVal = document.getElementById('editDisplayNameInput').value.trim() || autoTgDisplayName || 'РРіСЂРѕРє';
+            const displayNameVal = document.getElementById('editDisplayNameInput').value.trim() || autoTgDisplayName || 'Игрок';
             const tgUsernameVal = autoTgUsername || '';
             savedProfile = {
                 ...savedProfile,
@@ -225,7 +225,7 @@
             syncProfileHeaderIdentity();
             currentUserLabel = getCurrentUserLabel();
             closeEditIdentityModal();
-            showToast('РќРёРє Рё @username РѕР±РЅРѕРІР»РµРЅС‹');
+            showToast('Ник и @username обновлены');
         }
 
         function syncProfileDiscordUI() {
@@ -242,7 +242,7 @@
             const nameVal = (savedProfile.display_name || '').trim();
             const userVal = normalizeUsername(autoTgUsername || savedProfile.tg_username || '');
             if (nameVal && userVal && !nameVal.includes('@')) return `${nameVal} (${userVal})`;
-            return userVal || nameVal || autoTgUsername || autoTgDisplayName || 'РРіСЂРѕРє';
+            return userVal || nameVal || autoTgUsername || autoTgDisplayName || 'Игрок';
         }
 
         detectTelegramUser();
@@ -264,11 +264,11 @@
             }
         }
 
-        // Р’Р°Р¶РЅРѕ: РґР»СЏ РёРґРµРЅС‚РёС„РёРєР°С†РёРё РІР»Р°РґРµР»СЊС†Р° Р·Р°СЏРІРєРё РёСЃРїРѕР»СЊР·СѓРµРј РўРћР›Р¬РљРћ СЂРµР°Р»СЊРЅС‹Р№ Telegram ID (РµСЃР»Рё РµСЃС‚СЊ),
-        // РёРЅР°С‡Рµ СѓРЅРёРєР°Р»СЊРЅС‹Р№ РєР»СЋС‡ СѓСЃС‚СЂРѕР№СЃС‚РІР°/СЃРµСЃСЃРёРё (РќР• @username Рё РЅРµ РѕР±С‰РёР№ 'local_me'),
-        // С‡С‚РѕР±С‹ Р·Р°СЏРІРєРё РґСЂСѓРіРёС… РїРѕР»СЊР·РѕРІР°С‚РµР»РµР№ РЅРёРєРѕРіРґР° РЅРµ РїРѕРјРµС‡Р°Р»РёСЃСЊ РєР°Рє "РўРІРѕСЏ Р·Р°СЏРІРєР°:".
+        // Важно: для идентификации владельца заявки используем ТОЛЬКО реальный Telegram ID (если есть),
+        // иначе уникальный ключ устройства/сессии (НЕ @username и не общий 'local_me'),
+        // чтобы заявки других пользователей никогда не помечались как "Твоя заявка:".
         const currentUserKey = autoTgId ? `tg:${autoTgId}` : getOrCreateDeviceKey();
-        let currentUserLabel = autoTgUsername || autoTgDisplayName || 'Р’С‹';
+        let currentUserLabel = autoTgUsername || autoTgDisplayName || 'Вы';
 
         function loadJson(key, fallback) {
             try {
@@ -296,8 +296,8 @@
             role: ''
         });
 
-        // РџРµСЂРµР·Р°РїРёСЃС‹РІР°РµРј СЃРѕС…СЂР°РЅС‘РЅРЅС‹Р№ handle Р°РєС‚СѓР°Р»СЊРЅС‹Рј Р·РЅР°С‡РµРЅРёРµРј Telegram.
-        // Р•СЃР»Рё Telegram РЅРµ РїРµСЂРµРґР°Р» username, РѕСЃС‚Р°РІР»СЏРµРј РїРѕР»Рµ РїСѓСЃС‚С‹Рј, Р° РЅРµ РїРѕРєР°Р·С‹РІР°РµРј @username.
+        // Перезаписываем сохранённый handle актуальным значением Telegram.
+        // Если Telegram не передал username, оставляем поле пустым, а не показываем @username.
         syncTelegramIdentityToProfile();
 
         let selectedProfileRole = savedProfile.role ? String(savedProfile.role) : '';
@@ -315,7 +315,7 @@
             const badgeEl = document.getElementById('user-role-badge');
             if (badgeEl) {
                 if (selectedProfileRole && posNames[selectedProfileRole]) {
-                    badgeEl.innerHTML = `<span class="badge pos-match">Р РѕР»СЊ: ${escapeHtml(posNames[selectedProfileRole])}</span>`;
+                    badgeEl.innerHTML = `<span class="badge pos-match">Роль: ${escapeHtml(posNames[selectedProfileRole])}</span>`;
                 } else {
                     badgeEl.innerHTML = '';
                 }
@@ -365,11 +365,11 @@
         });
 
         const posNames = {
-            '1': 'Pos 1 (РљРµСЂСЂРё)',
-            '2': 'Pos 2 (РњРёРґ)',
-            '3': 'Pos 3 (РҐР°СЂРґ)',
-            '4': 'Pos 4 (РЎР°Рї)',
-            '5': 'Pos 5 (Р¤СѓР»Р»)'
+            '1': 'Pos 1 (Керри)',
+            '2': 'Pos 2 (Мид)',
+            '3': 'Pos 3 (Хард)',
+            '4': 'Pos 4 (Сап)',
+            '5': 'Pos 5 (Фулл)'
         };
 
         let selectedPositionsFilter = new Set();
@@ -466,20 +466,20 @@
             if (mmrMin !== null || mmrMax !== null) {
                 activeCount += 1;
                 const from = mmrMin !== null ? mmrMin : '0';
-                const to = mmrMax !== null ? mmrMax : 'в€ћ';
-                parts.push(`MMR: ${from}вЂ“${to}`);
+                const to = mmrMax !== null ? mmrMax : '∞';
+                parts.push(`MMR: ${from}–${to}`);
             }
             if (behaviorMin !== null) {
                 activeCount += 1;
-                parts.push(`РџРѕСЂСЏРґР° РѕС‚ ${behaviorMin}`);
+                parts.push(`Поряда от ${behaviorMin}`);
             }
             if (micFilter !== 'all') {
                 activeCount += 1;
-                parts.push('РњРёРєСЂРѕ: ' + (micFilter === 'yes' ? 'РµСЃС‚СЊ' : 'РЅРµС‚'));
+                parts.push('Микро: ' + (micFilter === 'yes' ? 'есть' : 'нет'));
             }
             if (dsFilter !== 'all') {
                 activeCount += 1;
-                parts.push('Discord: ' + (dsFilter === 'yes' ? 'РµСЃС‚СЊ' : 'РЅРµС‚'));
+                parts.push('Discord: ' + (dsFilter === 'yes' ? 'есть' : 'нет'));
             }
 
             const countEl = document.getElementById('filtersCount');
@@ -487,8 +487,8 @@
             countEl.classList.toggle('visible', activeCount > 0);
 
             document.getElementById('filterHint').textContent = parts.length === 0
-                ? 'РџРѕРєР°Р·Р°РЅС‹ Р·Р°СЏРІРєРё РїРѕ РІСЃРµРј С„РёР»СЊС‚СЂР°Рј'
-                : 'Р¤РёР»СЊС‚СЂС‹: ' + parts.join(' вЂў ');
+                ? 'Показаны заявки по всем фильтрам'
+                : 'Фильтры: ' + parts.join(' • ');
         }
 
         function escapeHtml(str) {
@@ -504,8 +504,8 @@
             if (!expiresAt) return '';
             const diffSec = Math.max(0, Math.floor(expiresAt - Date.now() / 1000));
             const mins = Math.ceil(diffSec / 60);
-            if (mins <= 0) return 'РСЃС‚РµРєР°РµС‚...';
-            return `РћСЃС‚Р°Р»РѕСЃСЊ ~${mins} РјРёРЅ`;
+            if (mins <= 0) return 'Истекает...';
+            return `Осталось ~${mins} мин`;
         }
 
         function isMyRequest(p) {
@@ -513,7 +513,7 @@
             const owner = String(p.owner_key ?? p.user_id ?? '').trim();
             if (!owner || !currentUserKey) return false;
             if (owner === currentUserKey) return true;
-            // РЎРѕРІРјРµСЃС‚РёРјРѕСЃС‚СЊ СЃРѕ СЃС‚Р°СЂС‹Рј С„РѕСЂРјР°С‚РѕРј 'id:<tg_id>', РµСЃР»Рё Сѓ С‚РµРєСѓС‰РµРіРѕ РїРѕР»СЊР·РѕРІР°С‚РµР»СЏ РµСЃС‚СЊ autoTgId
+            // Совместимость со старым форматом 'id:<tg_id>', если у текущего пользователя есть autoTgId
             if (autoTgId && owner === `id:${autoTgId}`) return true;
             return false;
         }
@@ -527,7 +527,7 @@
             saveJson(STORAGE_REQUESTS_KEY, localReqs);
             serverRequests = serverRequests.filter(r => !isMyRequest(r));
             renderPlayers();
-            showToast('Р—Р°СЏРІРєР° СѓРґР°Р»РµРЅР°');
+            showToast('Заявка удалена');
         }
 
         function renderPlayers() {
@@ -571,9 +571,9 @@
             if (filtered.length === 0) {
                 const emptyText = isServerReachable
                     ? (activeRequests.length === 0
-                        ? 'РџРѕРєР° РЅРµС‚ Р°РєС‚РёРІРЅС‹С… Р·Р°СЏРІРѕРє. РќР°Р¶РјРё В«+ РЎРѕР·РґР°С‚СЊВ», С‡С‚РѕР±С‹ Р±С‹С‚СЊ РїРµСЂРІС‹Рј!'
-                        : 'РџРѕРґ РІС‹Р±СЂР°РЅРЅС‹Рµ С„РёР»СЊС‚СЂС‹ РїРѕРєР° РЅРёРєРѕРіРѕ РЅРµС‚')
-                    : 'РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕРґРєР»СЋС‡РёС‚СЊСЃСЏ Рє СЃРµСЂРІРµСЂСѓ. РџСЂРѕРІРµСЂСЊ API_BASE_URL РІ index.html.';
+                        ? 'Пока нет активных заявок. Нажми «+ Создать», чтобы быть первым!'
+                        : 'Под выбранные фильтры пока никого нет')
+                    : 'Не удалось подключиться к серверу. Проверь API_BASE_URL в index.html.';
                 list.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
                 return;
             }
@@ -587,36 +587,36 @@
                         const isMatch = selectedPositionsFilter.has(pos);
                         return `<span class="badge ${isMatch ? 'pos-match' : ''}">${escapeHtml(posNames[pos] || 'Pos ' + pos)}</span>`;
                     }),
-                    `<span class="badge">в­ђ РџРѕСЂСЏРґР°: ${escapeHtml(p.behavior_score)}</span>`,
-                    `<span class="badge">${p.mic ? 'рџЋ¤ Р•СЃС‚СЊ РјРёРєСЂРѕ' : 'рџ”‡ Р‘РµР· РјРёРєСЂРѕ'}</span>`,
-                    `<span class="badge">${(p.has_discord || p.discord_link) ? 'рџЋ§ DS: ' + escapeHtml(p.discord_link || 'РµСЃС‚СЊ') : 'рџљ« Р‘РµР· DS'}</span>`
+                    `<span class="badge">⭐ Поряда: ${escapeHtml(p.behavior_score)}</span>`,
+                    `<span class="badge">${p.mic ? '🎤 Есть микро' : '🔇 Без микро'}</span>`,
+                    `<span class="badge">${(p.has_discord || p.discord_link) ? '🎧 DS: ' + escapeHtml(p.discord_link || 'есть') : '🚫 Без DS'}</span>`
                 ];
 
                 const dotaIdHtml = p.dota_id
-                    ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">рџЋ® Dota 2 ID: ${escapeHtml(p.dota_id)}</div>`
+                    ? `<div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">🎮 Dota 2 ID: ${escapeHtml(p.dota_id)}</div>`
                     : '';
 
                 const ttlHtml = p.expires_at
-                    ? `<div class="ttl-text">вЏ± ${escapeHtml(formatRemaining(p.expires_at))}</div>`
+                    ? `<div class="ttl-text">⏱ ${escapeHtml(formatRemaining(p.expires_at))}</div>`
                     : '';
 
                 const actionHtml = isMine
                     ? `<div class="my-card-actions">
-                           <button class="btn-secondary" style="padding: 10px; font-size: 14px;" onclick="openCreateModal()">РР·РјРµРЅРёС‚СЊ</button>
-                           <button class="btn-danger" onclick="deleteMyRequest()">РЈРґР°Р»РёС‚СЊ</button>
+                           <button class="btn-secondary" style="padding: 10px; font-size: 14px;" onclick="openCreateModal()">Изменить</button>
+                           <button class="btn-danger" onclick="deleteMyRequest()">Удалить</button>
                        </div>`
-                    : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="inviteToParty('${escapeHtml(p.owner_key || p.user_id || '')}')">РџРѕР·РІР°С‚СЊ РІ РїР°С‚Рё</button>`;
+                    : `<button class="btn-primary" style="padding: 10px; font-size: 14px; margin-top: 10px;" onclick="inviteToParty('${escapeHtml(p.owner_key || p.user_id || '')}')">Позвать в пати</button>`;
 
                 return `
                     <div class="card ${isMine ? 'my-request-card' : ''}">
-                        ${isMine ? '<div class="my-request-label">РўРІРѕСЏ Р·Р°СЏРІРєР°:</div>' : ''}
+                        ${isMine ? '<div class="my-request-label">Твоя заявка:</div>' : ''}
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <strong>${escapeHtml(p.username)}</strong>
                             <span style="color: var(--accent); font-weight: bold;">${escapeHtml(p.mmr)} MMR</span>
                         </div>
                         <div style="margin: 8px 0;">${badges.join('')}</div>
                         ${dotaIdHtml}
-                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">${escapeHtml(p.comment || 'Р‘РµР· РєРѕРјРјРµРЅС‚Р°СЂРёСЏ')}</p>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 8px;">${escapeHtml(p.comment || 'Без комментария')}</p>
                         ${ttlHtml}
                         ${actionHtml}
                     </div>
@@ -684,7 +684,7 @@
                 .map(btn => btn.getAttribute('data-pos'));
 
             if (selectedPositions.length === 0) {
-                notifyAlert('Р’С‹Р±РµСЂРё С…РѕС‚СЏ Р±С‹ РѕРґРЅСѓ РїРѕР·РёС†РёСЋ!');
+                notifyAlert('Выбери хотя бы одну позицию!');
                 return;
             }
 
@@ -694,20 +694,20 @@
             const dsLinkRaw = document.getElementById('reqDsLink').value.trim();
 
             if (mmrRaw === '' || !Number.isFinite(Number(mmrRaw)) || Number(mmrRaw) < 0) {
-                notifyAlert('РЈРєР°Р¶Рё РєРѕСЂСЂРµРєС‚РЅС‹Р№ MMR!');
+                notifyAlert('Укажи корректный MMR!');
                 return;
             }
             if (behaviorRaw === '' || !Number.isFinite(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
-                notifyAlert('РЈРєР°Р¶Рё РїРѕСЂСЏРґРѕС‡РЅРѕСЃС‚СЊ РѕС‚ 0 РґРѕ 12000!');
+                notifyAlert('Укажи порядочность от 0 до 12000!');
                 return;
             }
             if (dotaIdRaw === '') {
-                notifyAlert('РЈРєР°Р¶Рё ID Dota 2!');
+                notifyAlert('Укажи ID Dota 2!');
                 return;
             }
             const hasDiscordReq = document.getElementById('reqHasDiscord').checked;
             if (hasDiscordReq && dsLinkRaw === '') {
-                notifyAlert('РЈРєР°Р¶Рё Discord (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ, СЂР°Р· РІРєР»СЋС‡С‘РЅ С‚СѓРјР±Р»РµСЂ)!');
+                notifyAlert('Укажи Discord (обязательно, раз включён тумблер)!');
                 return;
             }
 
@@ -769,7 +769,7 @@
             serverRequests.unshift(newReq);
             isServerReachable = true;
             renderPlayers();
-            showToast('Р—Р°СЏРІРєР° РѕРїСѓР±Р»РёРєРѕРІР°РЅР° (РѕС„Р»Р°Р№РЅ)');
+            showToast('Заявка опубликована (офлайн)');
             pendingRequestPayload = null;
         }
 
@@ -780,24 +780,24 @@
             const dsLinkRaw = document.getElementById('dsLink').value.trim();
 
             if (mmrRaw === '' || !Number.isFinite(Number(mmrRaw)) || Number(mmrRaw) < 0) {
-                notifyAlert('РЈРєР°Р¶Рё РєРѕСЂСЂРµРєС‚РЅС‹Р№ MMR (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕРµ РїРѕР»Рµ)!');
+                notifyAlert('Укажи корректный MMR (обязательное поле)!');
                 return;
             }
             if (behaviorRaw === '' || !Number.isFinite(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
-                notifyAlert('РЈРєР°Р¶Рё РїРѕСЂСЏРґРѕС‡РЅРѕСЃС‚СЊ РѕС‚ 0 РґРѕ 12000 (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕРµ РїРѕР»Рµ)!');
+                notifyAlert('Укажи порядочность от 0 до 12000 (обязательное поле)!');
                 return;
             }
             if (dotaIdRaw === '') {
-                notifyAlert('РЈРєР°Р¶Рё ID Dota 2 (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕРµ РїРѕР»Рµ)!');
+                notifyAlert('Укажи ID Dota 2 (обязательное поле)!');
                 return;
             }
             const hasDiscordProf = document.getElementById('profileHasDiscord').checked;
             if (hasDiscordProf && dsLinkRaw === '') {
-                notifyAlert('РЈРєР°Р¶Рё Discord (РѕР±СЏР·Р°С‚РµР»СЊРЅРѕ, СЂР°Р· РІРєР»СЋС‡С‘РЅ С‚СѓРјР±Р»РµСЂ)!');
+                notifyAlert('Укажи Discord (обязательно, раз включён тумблер)!');
                 return;
             }
 
-            const displayNameVal = (savedProfile.display_name || autoTgDisplayName || 'РРіСЂРѕРє').trim();
+            const displayNameVal = (savedProfile.display_name || autoTgDisplayName || 'Игрок').trim();
             const tgUsernameVal = autoTgUsername || '';
             currentUserLabel = getCurrentUserLabel();
 
@@ -827,14 +827,14 @@
             syncProfileHeaderIdentity();
             saveJson(STORAGE_PROFILE_KEY, savedProfile);
 
-            showToast('РџСЂРѕС„РёР»СЊ СЃРѕС…СЂР°РЅС‘РЅ (РѕС„Р»Р°Р№РЅ)');
+            showToast('Профиль сохранён (офлайн)');
         }
 
         syncFilterUI();
         loadProfileFromServer();
         loadRequestsFromServer();
 
-        // Р•СЃР»Рё РїСЂРёР»РѕР¶РµРЅРёРµ РѕС‚РєСЂС‹С‚Рѕ РїРѕ РєРЅРѕРїРєРµ "РР·РјРµРЅРёС‚СЊ" РёР· СѓРІРµРґРѕРјР»РµРЅРёСЏ Р±РѕС‚Р°
+        // Если приложение открыто по кнопке "Изменить" из уведомления бота
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('action') === 'edit') {
             startApp();
@@ -843,9 +843,9 @@
 
         function inviteToParty(targetOwnerKey) {
             const target = serverRequests.find(r => (r.owner_key || r.user_id) === targetOwnerKey);
-            const name = target ? target.username : 'РёРіСЂРѕРєСѓ';
-            showToast(`РџСЂРёРіР»Р°С€РµРЅРёРµ РѕС‚РїСЂР°РІР»РµРЅРѕ ${name} (РѕС„Р»Р°Р№РЅ)`);
+            const name = target ? target.username : 'игроку';
+            showToast(`Приглашение отправлено ${name} (офлайн)`);
         }
 
-        // РћР±РЅРѕРІР»СЏРµРј РѕСЃС‚Р°РІС€РµРµСЃСЏ РІСЂРµРјСЏ Рё СЃРїРёСЃРѕРє СЂР°Р· РІ 30 СЃРµРє
+        // Обновляем оставшееся время и список раз в 30 сек
         setInterval(loadRequestsFromServer, 30000);
