@@ -14,8 +14,7 @@
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'apikey': publishableKey,
-                'Authorization': 'Bearer ' + publishableKey
+                'apikey': publishableKey
             },
             body: JSON.stringify({ action, initData, ...payload })
         });
