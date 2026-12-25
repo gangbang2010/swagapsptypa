@@ -167,9 +167,9 @@
                 <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500" required>
 
                 <label class="field-label">
-                    ID Dota 2 (Friend ID)<span class="required-star">*</span>
+                    ID Dota 2 (Friend ID, необязательно)
                 </label>
-                <input type="text" id="dotaId" inputmode="numeric" placeholder="Например: 123456789" required>
+                <input type="text" id="dotaId" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Ровно 10 цифр, можно оставить пустым">
 
                 <div class="toggle-row" style="margin-top: 10px;">
                     <div>
@@ -250,8 +250,8 @@
                 </div>
             </div>
 
-            <label class="field-label">ID Dota 2 (Friend ID)<span class="required-star">*</span></label>
-            <input type="text" id="reqDotaId" inputmode="numeric" placeholder="Например: 123456789" required>
+            <label class="field-label">ID Dota 2 (Friend ID, необязательно)</label>
+            <input type="text" id="reqDotaId" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Ровно 10 цифр, можно оставить пустым">
 
             <div class="toggle-row" style="margin-top: 10px;">
                 <div>
