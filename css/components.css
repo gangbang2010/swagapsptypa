@@ -482,3 +482,228 @@
             margin-bottom: 12px;
             line-height: 1.4;
         }
+
+        .profile-ad-carousel {
+            position: relative;
+            isolation: isolate;
+            min-height: 172px;
+            margin-bottom: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(231, 76, 60, 0.38);
+            border-radius: 16px;
+            background: linear-gradient(120deg, #211719 0%, #19191f 56%, #1c1c24 100%);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+            touch-action: pan-y;
+        }
+
+        .profile-ad-carousel::before {
+            position: absolute;
+            z-index: -1;
+            top: -88px;
+            right: -54px;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(231, 76, 60, 0.2), rgba(231, 76, 60, 0) 68%);
+            content: "";
+            pointer-events: none;
+        }
+
+        .ad-slide {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 54px;
+            align-items: center;
+            gap: 8px;
+            padding: 15px 15px 30px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(14px);
+            transition: opacity 0.32s ease, transform 0.32s ease, visibility 0.32s;
+            pointer-events: none;
+        }
+
+        .ad-slide.is-active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .ad-copy {
+            min-width: 0;
+        }
+
+        .ad-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+            color: #ff9a8f;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.65px;
+            line-height: 1.2;
+        }
+
+        .ad-status-dot {
+            width: 6px;
+            height: 6px;
+            flex: 0 0 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 9px rgba(231, 76, 60, 0.8);
+        }
+
+        .ad-divider {
+            color: rgba(255, 255, 255, 0.38);
+        }
+
+        .ad-title {
+            margin: 0 0 4px;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.25px;
+            line-height: 1.2;
+        }
+
+        .ad-description {
+            margin: 0;
+            color: #b7b7c0;
+            font-size: 11px;
+            line-height: 1.35;
+        }
+
+        .ad-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 10px;
+            padding: 7px 10px;
+            border: 1px solid rgba(231, 76, 60, 0.52);
+            border-radius: 9px;
+            background: rgba(231, 76, 60, 0.14);
+            color: #ffaaa1;
+            font: inherit;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+        }
+
+        .ad-cta:hover {
+            border-color: var(--accent);
+            background: rgba(231, 76, 60, 0.24);
+        }
+
+        .ad-cta:active {
+            transform: scale(0.97);
+        }
+
+        .ad-cta:focus-visible,
+        .ad-indicator:focus-visible {
+            outline: 2px solid #ffaaa1;
+            outline-offset: 3px;
+        }
+
+        .ad-visual {
+            display: grid;
+            width: 50px;
+            height: 50px;
+            place-items: center;
+            border: 1px solid rgba(255, 127, 113, 0.35);
+            border-radius: 17px;
+            background: linear-gradient(145deg, rgba(231, 76, 60, 0.27), rgba(91, 33, 39, 0.34));
+            box-shadow: 0 8px 24px rgba(231, 76, 60, 0.12), inset 0 1px rgba(255, 255, 255, 0.08);
+            font-size: 25px;
+            transform: rotate(4deg);
+        }
+
+        .ad-visual-gold {
+            border-color: rgba(241, 190, 94, 0.34);
+            background: linear-gradient(145deg, rgba(194, 139, 54, 0.25), rgba(91, 65, 34, 0.32));
+            box-shadow: 0 8px 24px rgba(194, 139, 54, 0.12), inset 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        .ad-visual-blue {
+            border-color: rgba(113, 161, 231, 0.34);
+            background: linear-gradient(145deg, rgba(72, 111, 171, 0.28), rgba(35, 54, 85, 0.36));
+            box-shadow: 0 8px 24px rgba(72, 111, 171, 0.12), inset 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        .ad-indicators {
+            position: absolute;
+            right: 15px;
+            bottom: 11px;
+            left: 15px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .ad-indicator {
+            position: relative;
+            flex: 1;
+            height: 4px;
+            overflow: hidden;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+
+        .ad-indicator::after {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: #f06a5d;
+            content: "";
+            transform: scaleX(0);
+            transform-origin: left center;
+        }
+
+        .ad-indicator.is-active::after {
+            animation: ad-progress 2.5s linear forwards;
+        }
+
+        .profile-ad-carousel.is-paused .ad-indicator.is-active::after {
+            animation-play-state: paused;
+        }
+
+        @keyframes ad-progress {
+            to { transform: scaleX(1); }
+        }
+
+        @media (max-width: 360px) {
+            .ad-slide {
+                grid-template-columns: minmax(0, 1fr) 42px;
+                gap: 5px;
+                padding-right: 12px;
+                padding-left: 12px;
+            }
+
+            .ad-visual {
+                width: 40px;
+                height: 40px;
+                border-radius: 14px;
+                font-size: 21px;
+            }
+
+            .ad-title {
+                font-size: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ad-slide,
+            .ad-cta {
+                transition: none;
+            }
+
+            .ad-indicator.is-active::after {
+                animation: none;
+                transform: scaleX(1);
+            }
+        }
