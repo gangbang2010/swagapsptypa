@@ -1,61 +1,8 @@
-// Офлайн-режим с тестовыми игроками (без сервера и туннелей)
-        const STORAGE_REQUESTS_KEY = 'dota_pf_mock_requests_v1';
-
-        const MOCK_PLAYERS = [
-            {
-                user_id: 'mock_1',
-                owner_key: 'mock_1',
-                username: 'MiracleFan (@miracle_fan)',
-                positions: ['1', '2'],
-                mmr: 5400,
-                behavior_score: 11500,
-                dota_id: '104829104',
-                mic: true,
-                has_discord: true,
-                discord_link: 'miracle_fan#0001',
-                comment: 'Ищу сильного саппорта в рейтинг, без токсичности.',
-                created_at: Math.floor(Date.now() / 1000) - 900,
-                expires_at: Math.floor(Date.now() / 1000) + 2700
-            },
-            {
-                user_id: 'mock_2',
-                owner_key: 'mock_2',
-                username: 'KuroSupport (@kuro_pos5)',
-                positions: ['4', '5'],
-                mmr: 4100,
-                behavior_score: 12000,
-                dota_id: '88372194',
-                mic: true,
-                has_discord: false,
-                discord_link: '',
-                comment: 'Варды, стаки, коллы. Играю только в войсе ТГ.',
-                created_at: Math.floor(Date.now() / 1000) - 1500,
-                expires_at: Math.floor(Date.now() / 1000) + 2100
-            },
-            {
-                user_id: 'mock_3',
-                owner_key: 'mock_3',
-                username: 'OfflaneEnjoyer (@axe_enjoyer)',
-                positions: ['3'],
-                mmr: 2850,
-                behavior_score: 9600,
-                dota_id: '551928374',
-                mic: false,
-                has_discord: true,
-                discord_link: 'https://discord.gg/dota-test',
-                comment: 'Беру инициаторов, могу пойти в турбо или рейтинг.',
-                created_at: Math.floor(Date.now() / 1000) - 2400,
-                expires_at: Math.floor(Date.now() / 1000) + 1200
-            }
-        ];
-
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         if (tg) {
             tg.ready();
             tg.expand();
         }
-
-        const STORAGE_PROFILE_KEY = 'dota_pf_profile_v3';
 
         function startApp() {
             const welcome = document.getElementById('welcomeScreen');
@@ -154,17 +101,6 @@
             return true;
         }
 
-        // Telegram передаёт username только если он публично задан у пользователя.
-        // Не подставляем фиктивный @username и не сохраняем вручную введённый чужой ник.
-        function syncTelegramIdentityToProfile() {
-            if (typeof savedProfile === 'undefined' || !savedProfile) return;
-            savedProfile.tg_username = autoTgUsername || '';
-            if (!savedProfile.display_name) {
-                savedProfile.display_name = autoTgDisplayName || 'Игрок';
-            }
-            saveJson(STORAGE_PROFILE_KEY, savedProfile);
-        }
-
         function syncProfileHeaderIdentity() {
             const nameEl = document.getElementById('user-name');
             const userEl = document.getElementById('user-username');
@@ -181,7 +117,6 @@
                     savedProfile.display_name = autoTgDisplayName || 'Игрок';
                 }
                 savedProfile.tg_username = autoTgUsername || '';
-                saveJson(STORAGE_PROFILE_KEY, savedProfile);
                 syncProfileHeaderIdentity();
             }
 
@@ -213,19 +148,19 @@
             document.getElementById('editIdentityModal').classList.remove('open');
         }
 
-        function saveIdentityModal() {
+        async function saveIdentityModal() {
             const displayNameVal = document.getElementById('editDisplayNameInput').value.trim() || autoTgDisplayName || 'Игрок';
-            const tgUsernameVal = autoTgUsername || '';
-            savedProfile = {
-                ...savedProfile,
-                display_name: displayNameVal,
-                tg_username: tgUsernameVal
-            };
-            saveJson(STORAGE_PROFILE_KEY, savedProfile);
-            syncProfileHeaderIdentity();
-            currentUserLabel = getCurrentUserLabel();
-            closeEditIdentityModal();
-            showToast('Ник и @username обновлены');
+            try {
+                const row = await window.PartyFinderAPI.saveIdentity(displayNameVal);
+                savedProfile.display_name = row.display_name || displayNameVal;
+                savedProfile.tg_username = row.tg_username || autoTgUsername || '';
+                syncProfileHeaderIdentity();
+                currentUserLabel = getCurrentUserLabel();
+                closeEditIdentityModal();
+                showToast('Ник обновлён');
+            } catch (error) {
+                notifyAlert(error.message || 'Не удалось сохранить имя.');
+            }
         }
 
         function syncProfileDiscordUI() {
@@ -247,62 +182,22 @@
 
         detectTelegramUser();
 
-        const STORAGE_DEVICE_USER_KEY = 'dota_pf_device_user_v1';
-        function getOrCreateDeviceKey() {
-            try {
-                let existing = localStorage.getItem(STORAGE_DEVICE_USER_KEY);
-                if (!existing) {
-                    const rand = (window.crypto && crypto.randomUUID)
-                        ? crypto.randomUUID()
-                        : (Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10));
-                    existing = 'dev_' + rand;
-                    localStorage.setItem(STORAGE_DEVICE_USER_KEY, existing);
-                }
-                return existing;
-            } catch (e) {
-                return 'dev_' + Date.now().toString(36);
-            }
-        }
-
-        // Важно: для идентификации владельца заявки используем ТОЛЬКО реальный Telegram ID (если есть),
-        // иначе уникальный ключ устройства/сессии (НЕ @username и не общий 'local_me'),
-        // чтобы заявки других пользователей никогда не помечались как "Твоя заявка:".
-        const currentUserKey = autoTgId ? `tg:${autoTgId}` : getOrCreateDeviceKey();
+        // Владелец заявки определяется Telegram ID, подтверждённым сервером.
+        const currentUserKey = autoTgId ? `tg:${autoTgId}` : 'guest';
         let currentUserLabel = autoTgUsername || autoTgDisplayName || 'Вы';
 
-        function loadJson(key, fallback) {
-            try {
-                const raw = localStorage.getItem(key);
-                return raw ? JSON.parse(raw) : fallback;
-            } catch (e) {
-                return fallback;
-            }
-        }
-
-        function saveJson(key, value) {
-            try {
-                localStorage.setItem(key, JSON.stringify(value));
-            } catch (e) {}
-        }
-
-        let savedProfile = loadJson(STORAGE_PROFILE_KEY, {
-            display_name: '',
-            tg_username: '',
+        let savedProfile = {
+            display_name: autoTgDisplayName || '',
+            tg_username: autoTgUsername || '',
             mmr: '',
             behavior_score: '',
             dota_id: '',
             has_discord: false,
             discord_link: '',
             role: ''
-        });
-
-        // Перезаписываем сохранённый handle актуальным значением Telegram.
-        // Если Telegram не передал username, оставляем поле пустым, а не показываем @username.
-        syncTelegramIdentityToProfile();
+        };
 
         let selectedProfileRole = savedProfile.role ? String(savedProfile.role) : '';
-        syncProfileHeaderIdentity();
-
         let serverRequests = [];
         let pendingRequestPayload = null;
         let isServerReachable = true;
@@ -345,18 +240,39 @@
         }
         applyProfileToUI();
 
-        function loadProfileFromServer() {
+        function applyServerProfile(row) {
+            savedProfile = {
+                display_name: row.display_name || autoTgDisplayName || 'Игрок',
+                tg_username: row.tg_username || autoTgUsername || '',
+                mmr: row.mmr ?? '',
+                behavior_score: row.behavior_score ?? '',
+                dota_id: row.dota_id || '',
+                has_discord: Boolean(row.discord_enabled),
+                discord_link: row.discord_contact || '',
+                role: row.main_role ? String(row.main_role) : ''
+            };
             applyProfileToUI();
         }
 
-        function loadRequestsFromServer() {
-            const nowSec = Math.floor(Date.now() / 1000);
-            const localReqs = loadJson(STORAGE_REQUESTS_KEY, []).filter(r => !r.expires_at || r.expires_at > nowSec);
-            saveJson(STORAGE_REQUESTS_KEY, localReqs);
-            const mockActive = MOCK_PLAYERS.filter(r => !r.expires_at || r.expires_at > nowSec);
-            const localIds = new Set(localReqs.map(r => r.user_id));
-            serverRequests = [...localReqs, ...mockActive.filter(r => !localIds.has(r.user_id))];
-            isServerReachable = true;
+        async function loadProfileFromServer() {
+            try {
+                const row = await window.PartyFinderAPI.bootstrap();
+                applyServerProfile(row);
+            } catch (error) {
+                console.error('Не удалось загрузить профиль из Supabase:', error);
+                isServerReachable = false;
+                showToast(error.message || 'Не удалось подключиться к базе');
+            }
+        }
+
+        async function loadRequestsFromServer() {
+            try {
+                serverRequests = await window.PartyFinderAPI.listRequests();
+                isServerReachable = true;
+            } catch (error) {
+                console.error('Не удалось загрузить заявки из Supabase:', error);
+                isServerReachable = false;
+            }
             renderPlayers();
         }
 
@@ -522,12 +438,15 @@
             return serverRequests.find(r => isMyRequest(r)) || null;
         }
 
-        function deleteMyRequest() {
-            const localReqs = loadJson(STORAGE_REQUESTS_KEY, []).filter(r => !isMyRequest(r));
-            saveJson(STORAGE_REQUESTS_KEY, localReqs);
-            serverRequests = serverRequests.filter(r => !isMyRequest(r));
-            renderPlayers();
-            showToast('Заявка удалена');
+        async function deleteMyRequest() {
+            try {
+                await window.PartyFinderAPI.closeMyRequest();
+                serverRequests = serverRequests.filter(r => !isMyRequest(r));
+                renderPlayers();
+                showToast('Заявка удалена');
+            } catch (error) {
+                notifyAlert(error.message || 'Не удалось удалить заявку.');
+            }
         }
 
         function renderPlayers() {
@@ -573,7 +492,7 @@
                     ? (activeRequests.length === 0
                         ? 'Пока нет активных заявок. Нажми «+ Создать», чтобы быть первым!'
                         : 'Под выбранные фильтры пока никого нет')
-                    : 'Не удалось подключиться к серверу. Проверь API_BASE_URL в index.html.';
+                    : 'Не удалось подключиться к серверу. Проверь настройки Supabase и открой приложение через Telegram.';
                 list.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
                 return;
             }
@@ -714,7 +633,6 @@
             currentUserLabel = getCurrentUserLabel();
             pendingRequestPayload = {
                 user_id: currentUserKey,
-                tg_chat_id: autoTgNumericId,
                 username: currentUserLabel,
                 positions: selectedPositions,
                 mmr: Number(mmrRaw),
@@ -736,41 +654,29 @@
             }
         }
 
-        function finishRequest(saveToProfile) {
+        async function finishRequest(saveToProfile) {
             document.getElementById('saveProfilePromptModal').classList.remove('open');
             if (!pendingRequestPayload) return;
 
-            const nowSec = Math.floor(Date.now() / 1000);
-            const newReq = {
-                ...pendingRequestPayload,
-                owner_key: pendingRequestPayload.user_id,
-                created_at: nowSec,
-                expires_at: nowSec + 3600
-            };
-
-            const localReqs = loadJson(STORAGE_REQUESTS_KEY, []).filter(r => !isMyRequest(r));
-            localReqs.unshift(newReq);
-            saveJson(STORAGE_REQUESTS_KEY, localReqs);
-
-            if (saveToProfile) {
-                savedProfile = {
-                    ...savedProfile,
-                    mmr: pendingRequestPayload.mmr,
-                    behavior_score: pendingRequestPayload.behavior_score,
-                    dota_id: pendingRequestPayload.dota_id,
-                    has_discord: pendingRequestPayload.has_discord,
-                    discord_link: pendingRequestPayload.discord_link
-                };
-                saveJson(STORAGE_PROFILE_KEY, savedProfile);
-                applyProfileToUI();
+            try {
+                await window.PartyFinderAPI.upsertRequest(pendingRequestPayload, saveToProfile);
+                if (saveToProfile) {
+                    savedProfile = {
+                        ...savedProfile,
+                        mmr: pendingRequestPayload.mmr,
+                        behavior_score: pendingRequestPayload.behavior_score,
+                        dota_id: pendingRequestPayload.dota_id,
+                        has_discord: pendingRequestPayload.has_discord,
+                        discord_link: pendingRequestPayload.discord_link
+                    };
+                    applyProfileToUI();
+                }
+                pendingRequestPayload = null;
+                await loadRequestsFromServer();
+                showToast('Заявка опубликована');
+            } catch (error) {
+                notifyAlert(error.message || 'Не удалось опубликовать заявку.');
             }
-
-            serverRequests = serverRequests.filter(r => !isMyRequest(r));
-            serverRequests.unshift(newReq);
-            isServerReachable = true;
-            renderPlayers();
-            showToast('Заявка опубликована (офлайн)');
-            pendingRequestPayload = null;
         }
 
         async function saveProfile() {
@@ -798,36 +704,25 @@
             }
 
             const displayNameVal = (savedProfile.display_name || autoTgDisplayName || 'Игрок').trim();
-            const tgUsernameVal = autoTgUsername || '';
             currentUserLabel = getCurrentUserLabel();
 
             const payload = {
-                user_id: currentUserKey,
-                username: currentUserLabel,
                 display_name: displayNameVal,
-                tg_username: tgUsernameVal || null,
                 mmr: Number(mmrRaw),
                 behavior_score: Number(behaviorRaw),
                 dota_id: dotaIdRaw,
-                has_discord: hasDiscordProf,
-                discord_link: hasDiscordProf ? dsLinkRaw : '',
-                role: selectedProfileRole || null
+                discord_enabled: hasDiscordProf,
+                discord_contact: hasDiscordProf ? dsLinkRaw : null,
+                main_role: selectedProfileRole || null
             };
 
-            savedProfile = {
-                display_name: displayNameVal,
-                tg_username: tgUsernameVal,
-                mmr: payload.mmr,
-                behavior_score: payload.behavior_score,
-                dota_id: payload.dota_id,
-                has_discord: hasDiscordProf,
-                discord_link: payload.discord_link,
-                role: selectedProfileRole
-            };
-            syncProfileHeaderIdentity();
-            saveJson(STORAGE_PROFILE_KEY, savedProfile);
-
-            showToast('Профиль сохранён (офлайн)');
+            try {
+                const row = await window.PartyFinderAPI.saveProfile(payload);
+                applyServerProfile(row);
+                showToast('Профиль сохранён');
+            } catch (error) {
+                notifyAlert(error.message || 'Не удалось сохранить профиль.');
+            }
         }
 
         syncFilterUI();
@@ -841,11 +736,19 @@
             setTimeout(openCreateModal, 200);
         }
 
-        function inviteToParty(targetOwnerKey) {
+        async function inviteToParty(targetOwnerKey) {
             const target = serverRequests.find(r => (r.owner_key || r.user_id) === targetOwnerKey);
-            const name = target ? target.username : 'игроку';
-            showToast(`Приглашение отправлено ${name} (офлайн)`);
+            if (!target || !target.id) {
+                notifyAlert('Заявка уже недоступна. Обнови список.');
+                return;
+            }
+            try {
+                await window.PartyFinderAPI.inviteToRequest(target.id);
+                showToast(`Приглашение отправлено ${target.username}`);
+            } catch (error) {
+                notifyAlert(error.message || 'Не удалось отправить приглашение.');
+            }
         }
 
-        // Обновляем оставшееся время и список раз в 30 сек
-        setInterval(loadRequestsFromServer, 30000);
+        // Обновляем список заявок из общей базы каждые 15 секунд.
+        setInterval(loadRequestsFromServer, 15000);
