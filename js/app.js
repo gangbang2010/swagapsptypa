@@ -587,10 +587,9 @@
         function isProfileMissingData() {
             const missingMmr = savedProfile.mmr === '' || savedProfile.mmr === null || savedProfile.mmr === undefined;
             const missingBehavior = savedProfile.behavior_score === '' || savedProfile.behavior_score === null || savedProfile.behavior_score === undefined;
-            const missingDotaId = !savedProfile.dota_id || String(savedProfile.dota_id).trim() === '';
             const missingDiscord = !savedProfile.discord_link || String(savedProfile.discord_link).trim() === '';
 
-            return missingMmr || missingBehavior || missingDotaId || missingDiscord;
+            return missingMmr || missingBehavior || missingDiscord;
         }
 
         function notifyAlert(msg) {
@@ -599,6 +598,15 @@
             } else {
                 alert(msg);
             }
+        }
+
+        function parseOptionalDotaId(raw) {
+            const value = String(raw || '').trim();
+            if (!value) return { valid: true, value: null };
+            if (!/^\d{10}$/.test(value) || Number(value) < 1 || Number(value) > 4294967295) {
+                return { valid: false, value: null };
+            }
+            return { valid: true, value };
         }
 
         function submitCreateRequest() {
@@ -612,7 +620,7 @@
 
             const mmrRaw = document.getElementById('reqMmr').value.trim();
             const behaviorRaw = document.getElementById('reqBehavior').value.trim();
-            const dotaIdRaw = document.getElementById('reqDotaId').value.trim();
+            const dotaId = parseOptionalDotaId(document.getElementById('reqDotaId').value);
             const dsLinkRaw = document.getElementById('reqDsLink').value.trim();
 
             if (mmrRaw === '' || !Number.isFinite(Number(mmrRaw)) || Number(mmrRaw) < 0) {
@@ -623,8 +631,8 @@
                 notifyAlert('Укажи порядочность от 0 до 12000!');
                 return;
             }
-            if (dotaIdRaw === '') {
-                notifyAlert('Укажи ID Dota 2!');
+            if (!dotaId.valid) {
+                notifyAlert('Если указываешь Friend ID, введи ровно 10 цифр, не больше 4294967295.');
                 return;
             }
             const hasDiscordReq = document.getElementById('reqHasDiscord').checked;
@@ -640,7 +648,7 @@
                 positions: selectedPositions,
                 mmr: Number(mmrRaw),
                 behavior_score: Number(behaviorRaw),
-                dota_id: dotaIdRaw,
+                dota_id: dotaId.value,
                 mic: document.getElementById('reqHasMic').checked,
                 has_discord: hasDiscordReq,
                 discord_link: hasDiscordReq ? dsLinkRaw : '',
@@ -685,7 +693,7 @@
         async function saveProfile() {
             const mmrRaw = document.getElementById('userMmr').value.trim();
             const behaviorRaw = document.getElementById('behaviorScore').value.trim();
-            const dotaIdRaw = document.getElementById('dotaId').value.trim();
+            const dotaId = parseOptionalDotaId(document.getElementById('dotaId').value);
             const dsLinkRaw = document.getElementById('dsLink').value.trim();
 
             if (mmrRaw === '' || !Number.isFinite(Number(mmrRaw)) || Number(mmrRaw) < 0) {
@@ -696,8 +704,8 @@
                 notifyAlert('Укажи порядочность от 0 до 12000 (обязательное поле)!');
                 return;
             }
-            if (dotaIdRaw === '') {
-                notifyAlert('Укажи ID Dota 2 (обязательное поле)!');
+            if (!dotaId.valid) {
+                notifyAlert('Если указываешь Friend ID, введи ровно 10 цифр, не больше 4294967295.');
                 return;
             }
             const hasDiscordProf = document.getElementById('profileHasDiscord').checked;
@@ -713,7 +721,7 @@
                 display_name: displayNameVal,
                 mmr: Number(mmrRaw),
                 behavior_score: Number(behaviorRaw),
-                dota_id: dotaIdRaw,
+                dota_id: dotaId.value,
                 discord_enabled: hasDiscordProf,
                 discord_contact: hasDiscordProf ? dsLinkRaw : null,
                 main_role: selectedProfileRole || null
