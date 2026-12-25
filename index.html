@@ -13,43 +13,43 @@
 
     <div id="welcomeScreen" class="welcome-screen">
         <div class="welcome-card">
-            <div class="welcome-icon">рџЋ®</div>
-            <div class="welcome-title">Р”РѕР±СЂРѕ РїРѕР¶Р°Р»РѕРІР°С‚СЊ!</div>
+            <div class="welcome-icon">🎮</div>
+            <div class="welcome-title">Добро пожаловать!</div>
             <div class="welcome-subtitle">
-                Р­С‚Рѕ РїРѕРёСЃРє РїР°С‚Рё РІ Dota 2 РїСЂСЏРјРѕ РІРЅСѓС‚СЂРё Telegram. РџРѕРґР±РёСЂР°Р№ С‚РёРјРјРµР№С‚РѕРІ РїРѕ РїРѕР·РёС†РёСЏРј, MMR, РїРѕСЂСЏРґРѕС‡РЅРѕСЃС‚Рё Рё СЃРІСЏР·Рё.
+                Это поиск пати в Dota 2 прямо внутри Telegram. Подбирай тиммейтов по позициям, MMR, порядочности и связи.
             </div>
             <div class="welcome-features">
-                <span class="welcome-pill">Pos 1вЂ“5</span>
-                <span class="welcome-pill">MMR &amp; РџРѕСЂСЏРґР°</span>
-                <span class="welcome-pill">РњРёРєСЂРѕ &amp; Discord</span>
+                <span class="welcome-pill">Pos 1–5</span>
+                <span class="welcome-pill">MMR &amp; Поряда</span>
+                <span class="welcome-pill">Микро &amp; Discord</span>
             </div>
-            <button type="button" class="btn-welcome" onclick="startApp()">РќР°С‡Р°С‚СЊ РїРѕРёСЃРє</button>
+            <button type="button" class="btn-welcome" onclick="startApp()">Начать поиск</button>
         </div>
     </div>
 
-    <div id="toastBanner" class="toast-banner">Р“РѕС‚РѕРІРѕ</div>
+    <div id="toastBanner" class="toast-banner">Готово</div>
 
     <div id="mainApp" class="container app-hidden">
 
         <div id="tab-search" class="tab-content active">
             <div class="header-row">
-                <h2>РџРѕРёСЃРє РїР°С‚Рё</h2>
-                <button type="button" class="btn-create" onclick="openCreateModal()">+ РЎРѕР·РґР°С‚СЊ</button>
+                <h2>Поиск пати</h2>
+                <button type="button" class="btn-create" onclick="openCreateModal()">+ Создать</button>
             </div>
 
             <div class="card filters-card" id="filtersCard">
                 <button type="button" class="filters-toggle-btn" id="filtersToggleBtn" aria-expanded="false" onclick="toggleFilters()">
                     <span class="filters-toggle-left">
-                        <span>вљ™пёЏ Р¤РёР»СЊС‚СЂС‹</span>
+                        <span>⚙️ Фильтры</span>
                         <span class="filters-count" id="filtersCount">0</span>
                     </span>
-                    <span class="filters-chevron" id="filtersChevron">в–ј</span>
+                    <span class="filters-chevron" id="filtersChevron">▼</span>
                 </button>
 
                 <div class="filters-body">
-                    <span class="filter-section-label">РџРѕР·РёС†РёРё</span>
+                    <span class="filter-section-label">Позиции</span>
                     <div class="filter-bar" id="filterPosBar" style="margin-bottom: 10px;">
-                        <button type="button" class="filter-chip active" data-pos-filter="all">Р’СЃРµ</button>
+                        <button type="button" class="filter-chip active" data-pos-filter="all">Все</button>
                         <button type="button" class="filter-chip" data-pos-filter="1">Pos 1</button>
                         <button type="button" class="filter-chip" data-pos-filter="2">Pos 2</button>
                         <button type="button" class="filter-chip" data-pos-filter="3">Pos 3</button>
@@ -57,86 +57,86 @@
                         <button type="button" class="filter-chip" data-pos-filter="5">Pos 5</button>
                     </div>
 
-                    <span class="filter-section-label">MMR (РѕС‚ Рё РґРѕ)</span>
+                    <span class="filter-section-label">MMR (от и до)</span>
                     <div class="filter-range-row">
-                        <input type="number" id="filterMmrMin" class="filter-input" min="0" placeholder="РћС‚ (РЅР°РїСЂ. 3000)">
-                        <input type="number" id="filterMmrMax" class="filter-input" min="0" placeholder="Р”Рѕ (РЅР°РїСЂ. 5000)">
+                        <input type="number" id="filterMmrMin" class="filter-input" min="0" placeholder="От (напр. 3000)">
+                        <input type="number" id="filterMmrMax" class="filter-input" min="0" placeholder="До (напр. 5000)">
                     </div>
 
-                    <span class="filter-section-label">РџРѕСЂСЏРґРѕС‡РЅРѕСЃС‚СЊ (С‚РѕР»СЊРєРѕ РѕС‚)</span>
+                    <span class="filter-section-label">Порядочность (только от)</span>
                     <div style="margin-bottom: 12px;">
-                        <input type="number" id="filterBehaviorMin" class="filter-input" min="0" max="12000" placeholder="РћС‚ (РЅР°РїСЂ. 10000)">
+                        <input type="number" id="filterBehaviorMin" class="filter-input" min="0" max="12000" placeholder="От (напр. 10000)">
                     </div>
 
-                    <span class="filter-section-label">РњРёРєСЂРѕС„РѕРЅ</span>
+                    <span class="filter-section-label">Микрофон</span>
                     <div class="filter-bar" id="filterMicBar" style="margin-bottom: 10px;">
-                        <button type="button" class="filter-chip active" data-mic-filter="all">Р›СЋР±РѕР№</button>
-                        <button type="button" class="filter-chip" data-mic-filter="yes">рџЋ¤ Р•СЃС‚СЊ</button>
-                        <button type="button" class="filter-chip" data-mic-filter="no">рџ”‡ РќРµС‚</button>
+                        <button type="button" class="filter-chip active" data-mic-filter="all">Любой</button>
+                        <button type="button" class="filter-chip" data-mic-filter="yes">🎤 Есть</button>
+                        <button type="button" class="filter-chip" data-mic-filter="no">🔇 Нет</button>
                     </div>
 
                     <span class="filter-section-label">Discord</span>
                     <div class="filter-bar" id="filterDsBar" style="margin-bottom: 0;">
-                        <button type="button" class="filter-chip active" data-ds-filter="all">Р›СЋР±РѕР№</button>
-                        <button type="button" class="filter-chip" data-ds-filter="yes">рџЋ§ Р•СЃС‚СЊ</button>
-                        <button type="button" class="filter-chip" data-ds-filter="no">рџљ« РќРµС‚</button>
+                        <button type="button" class="filter-chip active" data-ds-filter="all">Любой</button>
+                        <button type="button" class="filter-chip" data-ds-filter="yes">🎧 Есть</button>
+                        <button type="button" class="filter-chip" data-ds-filter="no">🚫 Нет</button>
                     </div>
 
-                    <button type="button" class="filter-reset-btn" onclick="resetFilters()">РЎР±СЂРѕСЃРёС‚СЊ С„РёР»СЊС‚СЂС‹</button>
+                    <button type="button" class="filter-reset-btn" onclick="resetFilters()">Сбросить фильтры</button>
                 </div>
             </div>
 
-            <div class="filter-hint" id="filterHint">РџРѕРєР°Р·Р°РЅС‹ Р·Р°СЏРІРєРё РїРѕ РІСЃРµРј С„РёР»СЊС‚СЂР°Рј</div>
+            <div class="filter-hint" id="filterHint">Показаны заявки по всем фильтрам</div>
 
             <div id="playersList"></div>
         </div>
 
         <div id="tab-profile" class="tab-content">
-            <h2>РњРѕР№ РїСЂРѕС„РёР»СЊ</h2>
+            <h2>Мой профиль</h2>
 
             <div class="card">
                 <div class="profile-header">
                     <div class="avatar" id="user-avatar">D</div>
                     <div style="flex: 1; min-width: 0;">
-                        <div style="font-size: 18px; font-weight: bold;" id="user-name">РРіСЂРѕРє</div>
-                        <div style="font-size: 13px; color: var(--text-muted);" id="user-username">Р—Р°РіСЂСѓР·РєР° Telegram-РїСЂРѕС„РёР»СЏвЂ¦</div>
+                        <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
+                        <div style="font-size: 13px; color: var(--text-muted);" id="user-username">Загрузка Telegram-профиля…</div>
                         <div style="margin-top: 4px;" id="user-role-badge"></div>
                     </div>
                 </div>
-                <button type="button" class="btn-secondary" style="margin-top: 14px; padding: 10px; font-size: 14px;" onclick="openEditIdentityModal()">РР·РјРµРЅРёС‚СЊ</button>
+                <button type="button" class="btn-secondary" style="margin-top: 14px; padding: 10px; font-size: 14px;" onclick="openEditIdentityModal()">Изменить</button>
             </div>
 
             <div class="card">
                 <label class="field-label" style="margin-top: 0;">
-                    РћСЃРЅРѕРІРЅР°СЏ СЂРѕР»СЊ
+                    Основная роль
                 </label>
                 <div class="role-grid" id="profileRoleGrid">
-                    <button type="button" class="role-btn" data-role="1">Pos 1<br><span style="font-size:10px;opacity:0.7">РљРµСЂСЂРё</span></button>
-                    <button type="button" class="role-btn" data-role="2">Pos 2<br><span style="font-size:10px;opacity:0.7">РњРёРґ</span></button>
-                    <button type="button" class="role-btn" data-role="3">Pos 3<br><span style="font-size:10px;opacity:0.7">РҐР°СЂРґ</span></button>
-                    <button type="button" class="role-btn" data-role="4">Pos 4<br><span style="font-size:10px;opacity:0.7">РЎР°Рї</span></button>
-                    <button type="button" class="role-btn" data-role="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Р¤СѓР»Р»</span></button>
+                    <button type="button" class="role-btn" data-role="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></button>
+                    <button type="button" class="role-btn" data-role="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></button>
+                    <button type="button" class="role-btn" data-role="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></button>
+                    <button type="button" class="role-btn" data-role="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></button>
+                    <button type="button" class="role-btn" data-role="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></button>
                 </div>
 
                 <label class="field-label">
-                    РўРІРѕР№ MMR<span class="required-star">*</span>
+                    Твой MMR<span class="required-star">*</span>
                 </label>
-                <input type="number" id="userMmr" min="0" placeholder="РќР°РїСЂРёРјРµСЂ: 3500" required>
+                <input type="number" id="userMmr" min="0" placeholder="Например: 3500" required>
 
                 <label class="field-label">
-                    РџРѕСЂСЏРґРѕС‡РЅРѕСЃС‚СЊ (0вЂ“12000)<span class="required-star">*</span>
+                    Порядочность (0–12000)<span class="required-star">*</span>
                 </label>
-                <input type="number" id="behaviorScore" min="0" max="12000" placeholder="РќР°РїСЂРёРјРµСЂ: 10500" required>
+                <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500" required>
 
                 <label class="field-label">
                     ID Dota 2 (Friend ID)<span class="required-star">*</span>
                 </label>
-                <input type="text" id="dotaId" inputmode="numeric" placeholder="РќР°РїСЂРёРјРµСЂ: 123456789" required>
+                <input type="text" id="dotaId" inputmode="numeric" placeholder="Например: 123456789" required>
 
                 <div class="toggle-row" style="margin-top: 10px;">
                     <div>
                         <div style="font-weight: 500; font-size: 14px;">Discord</div>
-                        <div style="font-size: 12px; color: var(--text-muted);">РћР±СЏР·Р°С‚РµР»СЊРЅРѕ СѓРєР°Р·С‹РІР°С‚СЊ, РµСЃР»Рё РІРєР»СЋС‡РµРЅРѕ</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Обязательно указывать, если включено</div>
                     </div>
                     <label class="switch">
                         <input type="checkbox" id="profileHasDiscord" onchange="syncProfileDiscordUI()">
@@ -146,12 +146,12 @@
 
                 <div id="profileDiscordWrap">
                     <label class="field-label">
-                        Discord (СЃСЃС‹Р»РєР° РёР»Рё РЅРёРє)<span class="required-star">*</span>
+                        Discord (ссылка или ник)<span class="required-star">*</span>
                     </label>
-                    <input type="text" id="dsLink" placeholder="РќР°РїСЂРёРјРµСЂ: https://discord.gg/... РёР»Рё nickname">
+                    <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
                 </div>
 
-                <button class="btn-primary" style="margin-top: 18px;" onclick="saveProfile()">РЎРѕС…СЂР°РЅРёС‚СЊ РїСЂРѕС„РёР»СЊ</button>
+                <button class="btn-primary" style="margin-top: 18px;" onclick="saveProfile()">Сохранить профиль</button>
             </div>
         </div>
 
@@ -159,46 +159,46 @@
 
     <div id="bottomNav" class="bottom-nav app-hidden">
         <div class="nav-item active" onclick="switchTab('search', this)">
-            <div class="nav-icon">рџ”Ќ</div>
-            <div>РџРѕРёСЃРє РїР°С‚Рё</div>
+            <div class="nav-icon">🔍</div>
+            <div>Поиск пати</div>
         </div>
         <div class="nav-item" onclick="switchTab('profile', this)">
-            <div class="nav-icon">рџ‘¤</div>
-            <div>РњРѕР№ РїСЂРѕС„РёР»СЊ</div>
+            <div class="nav-icon">👤</div>
+            <div>Мой профиль</div>
         </div>
     </div>
 
     <div id="editIdentityModal" class="modal-overlay">
         <div class="modal-sheet">
-            <div class="modal-title">РР·РјРµРЅРёС‚СЊ РЅРёРє Рё @username</div>
-            <div class="modal-subtitle">РРјСЏ РјРѕР¶РЅРѕ РёР·РјРµРЅРёС‚СЊ. Telegram @username Р±РµСЂС‘С‚СЃСЏ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё РёР· РїСЂРѕС„РёР»СЏ Telegram Рё РґРѕСЃС‚СѓРїРµРЅ С‚РѕР»СЊРєРѕ РµСЃР»Рё Сѓ Р°РєРєР°СѓРЅС‚Р° Р·Р°РґР°РЅ РїСѓР±Р»РёС‡РЅС‹Р№ username.</div>
+            <div class="modal-title">Изменить ник и @username</div>
+            <div class="modal-subtitle">Имя можно изменить. Telegram @username берётся автоматически из профиля Telegram и доступен только если у аккаунта задан публичный username.</div>
 
-            <label class="field-label" style="margin-top: 0;">РќРёРє РІ РїРѕРёСЃРєРµ РїР°С‚Рё</label>
-            <input type="text" id="editDisplayNameInput" placeholder="РќР°РїСЂРёРјРµСЂ: РРІР°РЅ РёР»Рё CarryEnjoyer">
+            <label class="field-label" style="margin-top: 0;">Ник в поиске пати</label>
+            <input type="text" id="editDisplayNameInput" placeholder="Например: Иван или CarryEnjoyer">
 
             <label class="field-label">Telegram @username</label>
-            <input type="text" id="editUsernameInput" placeholder="РџРѕР»СѓС‡РµРЅРёРµ РґР°РЅРЅС‹С… TelegramвЂ¦" readonly>
+            <input type="text" id="editUsernameInput" placeholder="Получение данных Telegram…" readonly>
             <div id="telegramIdentityStatus" style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.4;"></div>
 
             <div class="modal-actions">
-                <button type="button" class="btn-secondary" onclick="closeEditIdentityModal()">РћС‚РјРµРЅР°</button>
-                <button type="button" class="btn-primary" onclick="saveIdentityModal()">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
+                <button type="button" class="btn-secondary" onclick="closeEditIdentityModal()">Отмена</button>
+                <button type="button" class="btn-primary" onclick="saveIdentityModal()">Сохранить</button>
             </div>
         </div>
     </div>
 
     <div id="createRequestModal" class="modal-overlay">
         <div class="modal-sheet">
-            <div class="modal-title">РЎРѕР·РґР°С‚СЊ Р·Р°СЏРІРєСѓ</div>
-            <div class="modal-subtitle">Р—Р°СЏРІРєР° РґРµР№СЃС‚РІСѓРµС‚ 1 С‡Р°СЃ, РїРѕСЃР»Рµ С‡РµРіРѕ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё СѓР±РёСЂР°РµС‚СЃСЏ РёР· РїРѕРёСЃРєР°.</div>
+            <div class="modal-title">Создать заявку</div>
+            <div class="modal-subtitle">Заявка действует 1 час, после чего автоматически убирается из поиска.</div>
 
-            <label class="field-label" style="margin-top: 0;">РџРѕР·РёС†РёРё (РјРѕР¶РЅРѕ РЅРµСЃРєРѕР»СЊРєРѕ)<span class="required-star">*</span></label>
+            <label class="field-label" style="margin-top: 0;">Позиции (можно несколько)<span class="required-star">*</span></label>
             <div class="positions-grid" id="modalPositions">
-                <div class="pos-btn" data-pos="1">Pos 1<br><span style="font-size:10px;opacity:0.7">РљРµСЂСЂРё</span></div>
-                <div class="pos-btn" data-pos="2">Pos 2<br><span style="font-size:10px;opacity:0.7">РњРёРґ</span></div>
-                <div class="pos-btn" data-pos="3">Pos 3<br><span style="font-size:10px;opacity:0.7">РҐР°СЂРґ</span></div>
-                <div class="pos-btn" data-pos="4">Pos 4<br><span style="font-size:10px;opacity:0.7">РЎР°Рї</span></div>
-                <div class="pos-btn" data-pos="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Р¤СѓР»Р»</span></div>
+                <div class="pos-btn" data-pos="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></div>
+                <div class="pos-btn" data-pos="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></div>
+                <div class="pos-btn" data-pos="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></div>
+                <div class="pos-btn" data-pos="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></div>
+                <div class="pos-btn" data-pos="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></div>
             </div>
 
             <div class="filter-range-row" style="margin-top: 12px; margin-bottom: 0;">
@@ -207,18 +207,18 @@
                     <input type="number" id="reqMmr" min="0" placeholder="3500">
                 </div>
                 <div>
-                    <label class="field-label" style="margin-top: 0;">РџРѕСЂСЏРґРѕС‡РЅРѕСЃС‚СЊ<span class="required-star">*</span></label>
+                    <label class="field-label" style="margin-top: 0;">Порядочность<span class="required-star">*</span></label>
                     <input type="number" id="reqBehavior" min="0" max="12000" placeholder="10500">
                 </div>
             </div>
 
             <label class="field-label">ID Dota 2 (Friend ID)<span class="required-star">*</span></label>
-            <input type="text" id="reqDotaId" inputmode="numeric" placeholder="РќР°РїСЂРёРјРµСЂ: 123456789" required>
+            <input type="text" id="reqDotaId" inputmode="numeric" placeholder="Например: 123456789" required>
 
             <div class="toggle-row" style="margin-top: 10px;">
                 <div>
                     <div style="font-weight: 500; font-size: 14px;">Discord</div>
-                    <div style="font-size: 12px; color: var(--text-muted);">РћР±СЏР·Р°С‚РµР»СЊРЅРѕ Р·Р°РїРѕР»РЅРёС‚СЊ, РµСЃР»Рё РІРєР»СЋС‡РµРЅРѕ</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Обязательно заполнить, если включено</div>
                 </div>
                 <label class="switch">
                     <input type="checkbox" id="reqHasDiscord" onchange="syncReqDiscordUI()">
@@ -226,15 +226,15 @@
                 </label>
             </div>
             <div id="reqDiscordWrap">
-                <label class="field-label">Discord (СЃСЃС‹Р»РєР° РёР»Рё РЅРёРє)<span class="required-star">*</span></label>
-                <input type="text" id="reqDsLink" placeholder="РќР°РїСЂРёРјРµСЂ: https://discord.gg/... РёР»Рё nickname">
+                <label class="field-label">Discord (ссылка или ник)<span class="required-star">*</span></label>
+                <input type="text" id="reqDsLink" placeholder="Например: https://discord.gg/... или nickname">
             </div>
 
             <div style="margin-top: 10px;">
                 <div class="toggle-row">
                     <div>
-                        <div style="font-weight: 500; font-size: 14px;">РњРёРєСЂРѕС„РѕРЅ</div>
-                        <div style="font-size: 12px; color: var(--text-muted);">РњРѕРіСѓ РіРѕРІРѕСЂРёС‚СЊ РІ РІРѕР№СЃРµ</div>
+                        <div style="font-weight: 500; font-size: 14px;">Микрофон</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Могу говорить в войсе</div>
                     </div>
                     <label class="switch">
                         <input type="checkbox" id="reqHasMic" checked>
@@ -243,25 +243,25 @@
                 </div>
             </div>
 
-            <label class="field-label">РљРѕРјРјРµРЅС‚Р°СЂРёР№ Рє Р·Р°СЏРІРєРµ</label>
-            <textarea id="reqComment" rows="3" placeholder="РќР°РїСЂРёРјРµСЂ: РС‰Сѓ Р°РґРµРєРІР°С‚РЅРѕРіРѕ +1 РІ СЂРµР№С‚РёРЅРі, РЅРµ С‚РёР»СЊС‚СѓСЋ..."></textarea>
+            <label class="field-label">Комментарий к заявке</label>
+            <textarea id="reqComment" rows="3" placeholder="Например: Ищу адекватного +1 в рейтинг, не тильтую..."></textarea>
 
             <div class="modal-actions">
-                <button type="button" class="btn-secondary" onclick="closeCreateModal()">РћС‚РјРµРЅР°</button>
-                <button type="button" class="btn-primary" onclick="submitCreateRequest()">РћС‚РїСЂР°РІРёС‚СЊ</button>
+                <button type="button" class="btn-secondary" onclick="closeCreateModal()">Отмена</button>
+                <button type="button" class="btn-primary" onclick="submitCreateRequest()">Отправить</button>
             </div>
         </div>
     </div>
 
     <div id="saveProfilePromptModal" class="modal-overlay">
         <div class="modal-sheet">
-            <div class="modal-title">РЎРѕС…СЂР°РЅРёС‚СЊ СЌС‚Рё РґР°РЅРЅС‹Рµ РІ РїСЂРѕС„РёР»СЊ?</div>
+            <div class="modal-title">Сохранить эти данные в профиль?</div>
             <div class="modal-subtitle">
-                Р’ С‚РІРѕС‘Рј РїСЂРѕС„РёР»Рµ РЅРµ С…РІР°С‚Р°РµС‚ С‡Р°СЃС‚Рё РґР°РЅРЅС‹С…, РєРѕС‚РѕСЂС‹Рµ С‚С‹ СѓРєР°Р·Р°Р» РІ Р·Р°СЏРІРєРµ. РЎРѕС…СЂР°РЅРёС‚СЊ РёС…, С‡С‚РѕР±С‹ РІ СЃР»РµРґСѓСЋС‰РёР№ СЂР°Р· РѕРЅРё РїРѕРґСЃС‚Р°РІР»СЏР»РёСЃСЊ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё?
+                В твоём профиле не хватает части данных, которые ты указал в заявке. Сохранить их, чтобы в следующий раз они подставлялись автоматически?
             </div>
             <div class="modal-actions">
-                <button type="button" class="btn-secondary" onclick="finishRequest(false)">РќРµС‚</button>
-                <button type="button" class="btn-primary" onclick="finishRequest(true)">Р”Р°</button>
+                <button type="button" class="btn-secondary" onclick="finishRequest(false)">Нет</button>
+                <button type="button" class="btn-primary" onclick="finishRequest(true)">Да</button>
             </div>
         </div>
     </div>
