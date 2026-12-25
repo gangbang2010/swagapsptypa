@@ -201,6 +201,7 @@
         let serverRequests = [];
         let pendingRequestPayload = null;
         let isServerReachable = true;
+        let requestLoadError = '';
 
         function syncProfileRoleUI() {
             document.querySelectorAll('#profileRoleGrid .role-btn').forEach(btn => {
@@ -269,9 +270,11 @@
             try {
                 serverRequests = await window.PartyFinderAPI.listRequests();
                 isServerReachable = true;
+                requestLoadError = '';
             } catch (error) {
                 console.error('Не удалось загрузить заявки из Supabase:', error);
                 isServerReachable = false;
+                requestLoadError = error instanceof Error ? error.message : '';
             }
             renderPlayers();
         }
@@ -492,8 +495,8 @@
                     ? (activeRequests.length === 0
                         ? 'Пока нет активных заявок. Нажми «+ Создать», чтобы быть первым!'
                         : 'Под выбранные фильтры пока никого нет')
-                    : 'Не удалось подключиться к серверу. Проверь настройки Supabase и открой приложение через Telegram.';
-                list.innerHTML = `<div class="card empty-state">${emptyText}</div>`;
+                    : `Ошибка загрузки заявок: ${requestLoadError || 'Проверь настройки Supabase и открой приложение через Telegram.'}`;
+                list.innerHTML = `<div class="card empty-state">${escapeHtml(emptyText)}</div>`;
                 return;
             }
 
