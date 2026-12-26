@@ -165,7 +165,7 @@
 
         function syncProfileDiscordUI() {
             const enabled = document.getElementById('profileHasDiscord').checked;
-            document.getElementById('profileDiscordWrap').style.display = enabled ? 'block' : 'none';
+            document.getElementById('profileDiscordWrap').hidden = !enabled;
         }
 
         function syncReqDiscordUI() {
@@ -202,27 +202,75 @@
         let pendingRequestPayload = null;
         let isServerReachable = true;
         let requestLoadError = '';
+        const profileRoleDetails = {
+            1: { title: 'Керри', detail: 'Первая позиция · основной урон в поздней игре' },
+            2: { title: 'Мид', detail: 'Вторая позиция · центральная линия' },
+            3: { title: 'Оффлейн', detail: 'Третья позиция · сложная линия' },
+            4: { title: 'Саппорт', detail: 'Четвёртая позиция · активная поддержка' },
+            5: { title: 'Хард-саппорт', detail: 'Пятая позиция · помощь команде и вижен' }
+        };
 
         function syncProfileRoleUI() {
-            document.querySelectorAll('#profileRoleGrid .role-btn').forEach(btn => {
-                const roleVal = btn.getAttribute('data-role');
-                btn.classList.toggle('active', roleVal === selectedProfileRole);
+            const role = profileRoleDetails[selectedProfileRole];
+            const rolePickerButton = document.getElementById('role-picker-button');
+            document.getElementById('selected-role-number').textContent = role ? selectedProfileRole : '–';
+            document.getElementById('selected-role-kicker').textContent = role
+                ? 'ОСНОВНАЯ РОЛЬ'
+                : 'ОСНОВНАЯ РОЛЬ НЕ ВЫБРАНА';
+            document.getElementById('selected-role-title').textContent = role
+                ? role.title
+                : 'Выбери свою позицию на карте';
+            document.getElementById('selected-role-description').textContent = role
+                ? role.detail
+                : 'Основная роль пока не выбрана';
+            rolePickerButton.classList.toggle('is-empty', !role);
+
+            document.querySelectorAll('#role-map-panel .map-marker').forEach(marker => {
+                const active = marker.getAttribute('data-position') === selectedProfileRole;
+                marker.classList.toggle('selected', active);
+                marker.setAttribute('aria-pressed', String(active));
             });
-            const badgeEl = document.getElementById('user-role-badge');
-            if (badgeEl) {
-                if (selectedProfileRole && posNames[selectedProfileRole]) {
-                    badgeEl.innerHTML = `<span class="badge pos-match">Роль: ${escapeHtml(posNames[selectedProfileRole])}</span>`;
-                } else {
-                    badgeEl.innerHTML = '';
-                }
-            }
         }
 
-        document.querySelectorAll('#profileRoleGrid .role-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const roleVal = btn.getAttribute('data-role');
-                selectedProfileRole = (selectedProfileRole === roleVal) ? '' : roleVal;
+        function setProfileRoleMapOpen(isOpen) {
+            const mapPanel = document.getElementById('role-map-panel');
+            const pickerButton = document.getElementById('role-picker-button');
+            mapPanel.hidden = !isOpen;
+            pickerButton.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) mapPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        document.getElementById('role-picker-button').addEventListener('click', () => {
+            const mapPanel = document.getElementById('role-map-panel');
+            setProfileRoleMapOpen(mapPanel.hidden);
+        });
+
+        document.getElementById('close-role-map').addEventListener('click', () => {
+            setProfileRoleMapOpen(false);
+            document.getElementById('role-picker-button').focus();
+        });
+
+        document.querySelectorAll('#role-map-panel .map-marker').forEach(marker => {
+            marker.addEventListener('click', () => {
+                const roleVal = marker.getAttribute('data-position');
+                selectedProfileRole = selectedProfileRole === roleVal ? '' : roleVal;
                 syncProfileRoleUI();
+                setProfileRoleMapOpen(false);
+                document.getElementById('role-picker-button').focus();
+                showToast(selectedProfileRole
+                    ? 'Основная роль выбрана — сохрани профиль'
+                    : 'Выбор основной роли снят');
+            });
+        });
+
+        document.querySelectorAll('#role-map-panel .side-option').forEach(button => {
+            button.addEventListener('click', () => {
+                document.documentElement.dataset.faction = button.getAttribute('data-side');
+                document.querySelectorAll('#role-map-panel .side-option').forEach(option => {
+                    const active = option === button;
+                    option.classList.toggle('active', active);
+                    option.setAttribute('aria-pressed', String(active));
+                });
             });
         });
 
@@ -696,12 +744,12 @@
             const dotaId = parseOptionalDotaId(document.getElementById('dotaId').value);
             const dsLinkRaw = document.getElementById('dsLink').value.trim();
 
-            if (mmrRaw === '' || !Number.isFinite(Number(mmrRaw)) || Number(mmrRaw) < 0) {
-                notifyAlert('Укажи корректный MMR (обязательное поле)!');
+            if (mmrRaw === '' || !Number.isInteger(Number(mmrRaw)) || Number(mmrRaw) < 0 || Number(mmrRaw) > 20000) {
+                notifyAlert('Укажи целое значение MMR от 0 до 20000.');
                 return;
             }
-            if (behaviorRaw === '' || !Number.isFinite(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
-                notifyAlert('Укажи порядочность от 0 до 12000 (обязательное поле)!');
+            if (behaviorRaw === '' || !Number.isInteger(Number(behaviorRaw)) || Number(behaviorRaw) < 0 || Number(behaviorRaw) > 12000) {
+                notifyAlert('Укажи порядочность целым числом от 0 до 12000.');
                 return;
             }
             if (!dotaId.valid) {
