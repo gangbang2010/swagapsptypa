@@ -1103,17 +1103,17 @@
             white-space: nowrap;
         }
 
-        .marker-pos-1 { left: 77%; top: 81%; }
+        .marker-pos-1 { left: 74%; top: 81%; }
         .marker-pos-2 { left: 38%; top: 53%; }
         .marker-pos-3 { left: 4%; top: 15%; }
-        .marker-pos-4 { left: 4%; top: 31%; }
-        .marker-pos-5 { left: 49%; top: 81%; }
+        .marker-pos-4 { left: 4%; top: 30%; }
+        .marker-pos-5 { left: 35%; top: 81%; }
 
         html[data-faction="dire"] .marker-pos-1 { left: 13%; top: 6%; }
         html[data-faction="dire"] .marker-pos-2 { left: 48%; top: 42%; }
-        html[data-faction="dire"] .marker-pos-3 { left: 78%; top: 82%; }
-        html[data-faction="dire"] .marker-pos-4 { left: 78%; top: 69%; }
-        html[data-faction="dire"] .marker-pos-5 { left: 31%; top: 6%; }
+        html[data-faction="dire"] .marker-pos-3 { left: 68%; top: 73%; }
+        html[data-faction="dire"] .marker-pos-4 { left: 69%; top: 59%; }
+        html[data-faction="dire"] .marker-pos-5 { left: 37%; top: 6%; }
 
         .map-legend {
             min-height: 27px;
