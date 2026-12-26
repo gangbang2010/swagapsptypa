@@ -393,32 +393,6 @@
             margin-top: 4px;
         }
 
-        .role-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 6px;
-            margin-top: 6px;
-        }
-
-        .role-btn {
-            background: #2c2c33;
-            border: 1px solid transparent;
-            color: var(--text-main);
-            padding: 8px 2px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: center;
-            transition: 0.15s;
-        }
-
-        .role-btn.active {
-            background: rgba(231, 76, 60, 0.2);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
         .badge.pos-match {
             border: 1px solid rgba(231, 76, 60, 0.7);
             color: #ff9f94;
@@ -705,5 +679,532 @@
             .ad-indicator.is-active::after {
                 animation: none;
                 transform: scaleX(1);
+            }
+        }
+
+        #tab-profile {
+            --map-accent: #b7df83;
+            --map-accent-rgb: 183, 223, 131;
+        }
+
+        html[data-faction="dire"] #tab-profile {
+            --map-accent: #e08b7f;
+            --map-accent-rgb: 224, 139, 127;
+        }
+
+        .profile-settings-card {
+            padding: 16px;
+        }
+
+        .profile-header {
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .profile-identity-copy {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .identity-kicker,
+        .form-section-label {
+            color: var(--text-muted);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .profile-display-name {
+            overflow: hidden;
+            margin-top: 3px;
+            font-size: 16px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-username {
+            overflow: hidden;
+            margin-top: 2px;
+            color: var(--text-muted);
+            font-size: 12px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-edit-button {
+            width: auto;
+            flex: 0 0 auto;
+            margin-left: auto;
+            padding: 8px 11px;
+            font-size: 12px;
+        }
+
+        .role-picker-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 13px;
+            padding: 10px;
+            border: 1px dashed rgba(var(--map-accent-rgb), 0.42);
+            border-radius: 11px;
+            color: var(--text-main);
+            background: rgba(var(--map-accent-rgb), 0.035);
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.16s, background 0.16s;
+        }
+
+        .role-picker-button:hover,
+        .role-picker-button[aria-expanded="true"] {
+            border-color: rgba(var(--map-accent-rgb), 0.75);
+            background: rgba(var(--map-accent-rgb), 0.08);
+        }
+
+        .role-picker-button:not(.is-empty) {
+            border-style: solid;
+        }
+
+        .selected-role-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 10px;
+            color: #172015;
+            background: var(--map-accent);
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .role-picker-button.is-empty .selected-role-icon {
+            color: var(--text-muted);
+            background: #303038;
+        }
+
+        .role-picker-copy {
+            min-width: 0;
+            display: grid;
+            gap: 3px;
+        }
+
+        .selected-role-kicker {
+            color: var(--text-muted);
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+        }
+
+        .role-picker-copy strong {
+            color: var(--text-main);
+            font-size: 13px;
+        }
+
+        .selected-role-description {
+            color: var(--text-muted);
+            font-size: 10px;
+            line-height: 1.35;
+        }
+
+        .role-picker-arrow {
+            margin-left: auto;
+            color: var(--map-accent);
+            font-size: 20px;
+            transition: transform 0.16s;
+        }
+
+        .role-picker-button[aria-expanded="true"] .role-picker-arrow {
+            transform: rotate(180deg);
+        }
+
+        .role-map-panel {
+            margin-top: 12px;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.16);
+            animation: role-map-reveal 0.18s ease-out;
+        }
+
+        .role-map-panel[hidden],
+        #profileDiscordWrap[hidden] {
+            display: none;
+        }
+
+        @keyframes role-map-reveal {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .role-map-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 11px;
+        }
+
+        .role-map-heading > div {
+            display: grid;
+            gap: 3px;
+        }
+
+        .role-map-heading strong {
+            font-size: 12px;
+        }
+
+        .role-map-heading span {
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        .map-close-button {
+            flex: 0 0 auto;
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-muted);
+            background: #25252b;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .map-close-button:hover {
+            border-color: var(--map-accent);
+            color: var(--text-main);
+        }
+
+        .side-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .side-option {
+            min-width: 0;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            background: #202026;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .side-option.active {
+            border-color: rgba(var(--map-accent-rgb), 0.65);
+            color: var(--text-main);
+            background: rgba(var(--map-accent-rgb), 0.08);
+        }
+
+        .side-emblem {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 8px;
+            color: #b7df83;
+            background: rgba(183, 223, 131, 0.11);
+        }
+
+        .side-option.dire .side-emblem {
+            color: #e08b7f;
+            background: rgba(224, 139, 127, 0.11);
+        }
+
+        .side-option strong,
+        .side-option small {
+            display: block;
+        }
+
+        .side-option strong {
+            font-size: 10px;
+        }
+
+        .side-option small {
+            margin-top: 2px;
+            color: var(--text-muted);
+            font-size: 9px;
+        }
+
+        .side-check {
+            margin-left: auto;
+            color: var(--map-accent);
+            font-size: 12px;
+            opacity: 0;
+        }
+
+        .side-option.active .side-check {
+            opacity: 1;
+        }
+
+        .map-column {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #17171b;
+        }
+
+        .map-toolbar {
+            height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 11px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .map-label,
+        .map-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .map-label {
+            color: #c4c4ca;
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+        }
+
+        .map-label-icon {
+            color: var(--map-accent);
+            font-size: 14px;
+        }
+
+        .map-hint {
+            color: var(--text-muted);
+            font-size: 9px;
+            white-space: nowrap;
+        }
+
+        .hint-pulse,
+        .legend-dot {
+            width: 7px;
+            height: 7px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+        }
+
+        .hint-pulse {
+            background: var(--map-accent);
+        }
+
+        .map-frame {
+            padding: 7px;
+        }
+
+        .map-art {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1.12;
+            border: 1px solid rgba(204, 214, 177, 0.13);
+            border-radius: 9px;
+            background: #080d0e;
+            isolation: isolate;
+        }
+
+        .map-image {
+            position: absolute;
+            inset: -5.7%;
+            width: 111.4%;
+            height: 111.4%;
+            object-fit: cover;
+            filter: brightness(0.83) saturate(0.88) contrast(1.04);
+        }
+
+        .map-vignette {
+            position: absolute;
+            z-index: 1;
+            inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(90deg, rgba(14, 21, 17, 0.15), transparent 30%, transparent 70%, rgba(14, 21, 17, 0.22)),
+                linear-gradient(0deg, rgba(14, 21, 17, 0.28), transparent 22%, transparent 78%, rgba(14, 21, 17, 0.22));
+        }
+
+        .map-marker {
+            --marker-color: var(--map-accent);
+            position: absolute;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 31px;
+            padding: 4px 7px 4px 4px;
+            border: 1px solid rgba(224, 233, 207, 0.36);
+            border-radius: 999px;
+            color: #f0f1e9;
+            background: rgba(20, 29, 22, 0.9);
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+            cursor: pointer;
+            transition: transform 0.18s, border-color 0.18s, background 0.18s, box-shadow 0.18s;
+        }
+
+        .map-marker:hover {
+            transform: scale(1.055);
+            border-color: var(--marker-color);
+        }
+
+        .map-marker.selected {
+            border-color: var(--marker-color);
+            background: rgba(var(--map-accent-rgb), 0.19);
+            box-shadow: 0 0 0 4px rgba(var(--map-accent-rgb), 0.11), 0 5px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .marker-number {
+            width: 22px;
+            height: 22px;
+            display: grid;
+            flex: 0 0 auto;
+            place-items: center;
+            border-radius: 50%;
+            color: #172015;
+            background: var(--marker-color);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .marker-text {
+            font-size: 7px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .marker-pos-1 { left: 31%; top: 80%; }
+        .marker-pos-2 { left: 48%; top: 49%; }
+        .marker-pos-3 { left: 11%; top: 34%; }
+        .marker-pos-4 { left: 60%; top: 65%; }
+        .marker-pos-5 { left: 10%; top: 54%; }
+
+        html[data-faction="dire"] .marker-pos-1 { left: 63%; top: 22%; }
+        html[data-faction="dire"] .marker-pos-2 { left: 39%; top: 40%; }
+        html[data-faction="dire"] .marker-pos-3 { left: 67%; top: 69%; }
+        html[data-faction="dire"] .marker-pos-4 { left: 71%; top: 34%; }
+        html[data-faction="dire"] .marker-pos-5 { left: 67%; top: 48%; }
+
+        .map-legend {
+            min-height: 27px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 5px 5px 0;
+            color: var(--text-muted);
+            font-size: 9px;
+        }
+
+        .map-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .radiant-dot { background: #b7df83; }
+        .dire-dot { background: #e08b7f; }
+
+        .profile-fields {
+            display: grid;
+            gap: 2px;
+            margin-top: 15px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+        }
+
+        .profile-fields .form-section-label {
+            margin-bottom: 4px;
+        }
+
+        .profile-fields .field-label {
+            margin-top: 8px;
+        }
+
+        .profile-fields .field-label input {
+            margin-top: 6px;
+        }
+
+        .profile-fields .field-label small {
+            font-size: 11px;
+        }
+
+        .profile-discord-toggle {
+            margin-top: 4px;
+        }
+
+        .profile-discord-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .profile-discord-description {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .profile-save-button {
+            margin-top: 15px;
+        }
+
+        .role-picker-button:focus-visible,
+        .map-close-button:focus-visible,
+        .side-option:focus-visible,
+        .map-marker:focus-visible,
+        .profile-edit-button:focus-visible {
+            outline: 2px solid var(--map-accent);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 380px) {
+            .role-map-panel {
+                padding: 8px;
+            }
+
+            .map-art {
+                aspect-ratio: 1;
+            }
+
+            .map-marker {
+                min-height: 29px;
+                gap: 3px;
+                padding-right: 5px;
+            }
+
+            .marker-number {
+                width: 19px;
+                height: 19px;
+            }
+
+            .marker-text {
+                font-size: 6px;
+                letter-spacing: 0.1px;
+            }
+
+            .marker-pos-1 { left: 20%; }
+            .marker-pos-3 { left: 2%; }
+            .marker-pos-5 { left: 2%; }
+            html[data-faction="dire"] .marker-pos-1 { left: 53%; }
+            html[data-faction="dire"] .marker-pos-2 { left: 25%; top: 40%; }
+            html[data-faction="dire"] .marker-pos-3 { left: 56%; }
+            html[data-faction="dire"] .marker-pos-4 { left: 61%; top: 38%; }
+            html[data-faction="dire"] .marker-pos-5 { left: 53%; top: 54%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .role-map-panel,
+            .role-picker-button,
+            .role-picker-arrow,
+            .map-marker {
+                animation: none;
+                transition: none;
             }
         }
