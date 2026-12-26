@@ -94,16 +94,116 @@
         <div id="tab-profile" class="tab-content">
             <h2>Мой профиль</h2>
 
-            <div class="card">
+            <div class="card profile-settings-card">
                 <div class="profile-header">
                     <div class="avatar" id="user-avatar">D</div>
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="font-size: 18px; font-weight: bold;" id="user-name">Игрок</div>
-                        <div style="font-size: 13px; color: var(--text-muted);" id="user-username">Загрузка Telegram-профиля…</div>
-                        <div style="margin-top: 4px;" id="user-role-badge"></div>
+                    <div class="profile-identity-copy">
+                        <div class="identity-kicker">МОЙ ПРОФИЛЬ</div>
+                        <div class="profile-display-name" id="user-name">Игрок</div>
+                        <div class="profile-username" id="user-username">Загрузка Telegram-профиля…</div>
+                    </div>
+                    <button type="button" class="btn-secondary profile-edit-button" onclick="openEditIdentityModal()">Изменить</button>
+                </div>
+
+                <button type="button" class="role-picker-button is-empty" id="role-picker-button" aria-expanded="false" aria-controls="role-map-panel">
+                    <span class="selected-role-icon" id="selected-role-number">–</span>
+                    <span class="role-picker-copy" aria-live="polite">
+                        <span class="selected-role-kicker" id="selected-role-kicker">ОСНОВНАЯ РОЛЬ НЕ ВЫБРАНА</span>
+                        <strong id="selected-role-title">Выбери свою позицию на карте</strong>
+                        <small class="selected-role-description" id="selected-role-description">Основная роль пока не выбрана</small>
+                    </span>
+                    <span class="role-picker-arrow" aria-hidden="true">⌄</span>
+                </button>
+
+                <div class="role-map-panel" id="role-map-panel" hidden>
+                    <div class="role-map-heading">
+                        <div>
+                            <strong>Выбери основную роль</strong>
+                            <span>Нажми на нужную позицию на миникарте</span>
+                        </div>
+                        <button class="map-close-button" id="close-role-map" type="button">Свернуть</button>
+                    </div>
+
+                    <div class="side-switch" role="group" aria-label="Ориентация карты">
+                        <button class="side-option radiant active" type="button" data-side="radiant" aria-pressed="true">
+                            <span class="side-emblem">✦</span>
+                            <span><strong>Силы Света</strong><small>Radiant</small></span>
+                            <span class="side-check" aria-hidden="true">✓</span>
+                        </button>
+                        <button class="side-option dire" type="button" data-side="dire" aria-pressed="false">
+                            <span class="side-emblem">◆</span>
+                            <span><strong>Силы Тьмы</strong><small>Dire</small></span>
+                            <span class="side-check" aria-hidden="true">✓</span>
+                        </button>
+                    </div>
+
+                    <div class="map-column">
+                        <div class="map-toolbar">
+                            <div class="map-label"><span class="map-label-icon">⌖</span> <span>ПОЗИЦИИ НА КАРТЕ</span></div>
+                            <span class="map-hint"><span class="hint-pulse"></span> Одна позиция</span>
+                        </div>
+                        <div class="map-frame">
+                            <div class="map-art" aria-label="Миникарта для выбора позиции">
+                                <img class="map-image" src="assets/Minimap.webp" alt="Миникарта Dota 2 с позициями для выбора">
+                                <div class="map-vignette" aria-hidden="true"></div>
+                                <button class="map-marker marker-pos-1" type="button" data-position="1" aria-pressed="false" aria-label="Выбрать основную роль: позиция 1 — керри">
+                                    <span class="marker-number">1</span><span class="marker-text">КЕРРИ</span>
+                                </button>
+                                <button class="map-marker marker-pos-2" type="button" data-position="2" aria-pressed="false" aria-label="Выбрать основную роль: позиция 2 — мид">
+                                    <span class="marker-number">2</span><span class="marker-text">МИД</span>
+                                </button>
+                                <button class="map-marker marker-pos-3" type="button" data-position="3" aria-pressed="false" aria-label="Выбрать основную роль: позиция 3 — оффлейн">
+                                    <span class="marker-number">3</span><span class="marker-text">ОФФЛЕЙН</span>
+                                </button>
+                                <button class="map-marker marker-pos-4" type="button" data-position="4" aria-pressed="false" aria-label="Выбрать основную роль: позиция 4 — саппорт">
+                                    <span class="marker-number">4</span><span class="marker-text">САППОРТ</span>
+                                </button>
+                                <button class="map-marker marker-pos-5" type="button" data-position="5" aria-pressed="false" aria-label="Выбрать основную роль: позиция 5 — хард-саппорт">
+                                    <span class="marker-number">5</span><span class="marker-text">ХАРД-САППОРТ</span>
+                                </button>
+                            </div>
+                            <div class="map-legend">
+                                <span><i class="legend-dot radiant-dot"></i> Силы Света</span>
+                                <span><i class="legend-dot dire-dot"></i> Силы Тьмы</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <button type="button" class="btn-secondary" style="margin-top: 14px; padding: 10px; font-size: 14px;" onclick="openEditIdentityModal()">Изменить</button>
+
+                <div class="profile-fields">
+                    <div class="form-section-label">ДАННЫЕ ИГРОКА</div>
+                    <label class="field-label">
+                        Твой MMR<span class="required-star">*</span>
+                        <input type="number" id="userMmr" min="0" max="20000" placeholder="Например: 3500" required>
+                    </label>
+                    <label class="field-label">
+                        Порядочность (0–12000)<span class="required-star">*</span>
+                        <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500" required>
+                    </label>
+                    <label class="field-label">
+                        Dota 2 Friend ID <small>необязательно</small>
+                        <input type="text" id="dotaId" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Ровно 10 цифр, можно оставить пустым">
+                    </label>
+
+                    <div class="toggle-row profile-discord-toggle">
+                        <div>
+                            <div class="profile-discord-title">Discord</div>
+                            <div class="profile-discord-description">Обязательно указать, если включено</div>
+                        </div>
+                        <label class="switch" for="profileHasDiscord">
+                            <input type="checkbox" id="profileHasDiscord" onchange="syncProfileDiscordUI()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="profileDiscordWrap" hidden>
+                        <label class="field-label">
+                            Discord (ссылка или ник)<span class="required-star">*</span>
+                            <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
+                        </label>
+                    </div>
+
+                    <button type="button" class="btn-primary profile-save-button" onclick="saveProfile()">Сохранить профиль</button>
+                </div>
             </div>
 
             <section class="profile-ad-carousel" data-ad-carousel role="region" aria-label="Тестовые рекламные предложения">
@@ -116,7 +216,6 @@
                     </div>
                     <div class="ad-visual" aria-hidden="true"><span>⚔️</span></div>
                 </div>
-
                 <div class="ad-slide" data-ad-slide role="group" aria-roledescription="слайд" aria-label="2 из 3" aria-hidden="true">
                     <div class="ad-copy">
                         <div class="ad-eyebrow"><span class="ad-status-dot"></span> ТЕСТОВАЯ РЕКЛАМА <span class="ad-divider">·</span> COMMUNITY</div>
@@ -126,7 +225,6 @@
                     </div>
                     <div class="ad-visual ad-visual-gold" aria-hidden="true"><span>🏆</span></div>
                 </div>
-
                 <div class="ad-slide" data-ad-slide role="group" aria-roledescription="слайд" aria-label="3 из 3" aria-hidden="true">
                     <div class="ad-copy">
                         <div class="ad-eyebrow"><span class="ad-status-dot"></span> ТЕСТОВАЯ РЕКЛАМА <span class="ad-divider">·</span> TEAM UP</div>
@@ -136,61 +234,12 @@
                     </div>
                     <div class="ad-visual ad-visual-blue" aria-hidden="true"><span>🎙️</span></div>
                 </div>
-
                 <div class="ad-indicators" role="group" aria-label="Выбрать объявление">
                     <button type="button" class="ad-indicator is-active" data-ad-indicator="0" aria-label="Объявление 1" aria-current="true"></button>
                     <button type="button" class="ad-indicator" data-ad-indicator="1" aria-label="Объявление 2"></button>
                     <button type="button" class="ad-indicator" data-ad-indicator="2" aria-label="Объявление 3"></button>
                 </div>
             </section>
-
-            <div class="card">
-                <label class="field-label" style="margin-top: 0;">
-                    Основная роль
-                </label>
-                <div class="role-grid" id="profileRoleGrid">
-                    <button type="button" class="role-btn" data-role="1">Pos 1<br><span style="font-size:10px;opacity:0.7">Керри</span></button>
-                    <button type="button" class="role-btn" data-role="2">Pos 2<br><span style="font-size:10px;opacity:0.7">Мид</span></button>
-                    <button type="button" class="role-btn" data-role="3">Pos 3<br><span style="font-size:10px;opacity:0.7">Хард</span></button>
-                    <button type="button" class="role-btn" data-role="4">Pos 4<br><span style="font-size:10px;opacity:0.7">Сап</span></button>
-                    <button type="button" class="role-btn" data-role="5">Pos 5<br><span style="font-size:10px;opacity:0.7">Фулл</span></button>
-                </div>
-
-                <label class="field-label">
-                    Твой MMR<span class="required-star">*</span>
-                </label>
-                <input type="number" id="userMmr" min="0" placeholder="Например: 3500" required>
-
-                <label class="field-label">
-                    Порядочность (0–12000)<span class="required-star">*</span>
-                </label>
-                <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500" required>
-
-                <label class="field-label">
-                    ID Dota 2 (Friend ID, необязательно)
-                </label>
-                <input type="text" id="dotaId" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Ровно 10 цифр, можно оставить пустым">
-
-                <div class="toggle-row" style="margin-top: 10px;">
-                    <div>
-                        <div style="font-weight: 500; font-size: 14px;">Discord</div>
-                        <div style="font-size: 12px; color: var(--text-muted);">Обязательно указывать, если включено</div>
-                    </div>
-                    <label class="switch">
-                        <input type="checkbox" id="profileHasDiscord" onchange="syncProfileDiscordUI()">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div id="profileDiscordWrap">
-                    <label class="field-label">
-                        Discord (ссылка или ник)<span class="required-star">*</span>
-                    </label>
-                    <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
-                </div>
-
-                <button class="btn-primary" style="margin-top: 18px;" onclick="saveProfile()">Сохранить профиль</button>
-            </div>
         </div>
 
     </div>
