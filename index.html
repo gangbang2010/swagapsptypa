@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Dota 2 Party Finder</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="stylesheet" href="css/style.css">
@@ -170,40 +170,6 @@
                     </div>
                 </div>
 
-                <div class="profile-fields">
-                    <div class="form-section-label">ДАННЫЕ ИГРОКА</div>
-                    <label class="field-label">
-                        Твой MMR<span class="required-star">*</span>
-                        <input type="number" id="userMmr" min="0" max="20000" placeholder="Например: 3500" required>
-                    </label>
-                    <label class="field-label">
-                        Порядочность (0–12000)<span class="required-star">*</span>
-                        <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500" required>
-                    </label>
-                    <label class="field-label">
-                        Dota 2 Friend ID <small>необязательно</small>
-                        <input type="text" id="dotaId" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Ровно 10 цифр, можно оставить пустым">
-                    </label>
-
-                    <div class="toggle-row profile-discord-toggle">
-                        <div>
-                            <div class="profile-discord-title">Discord</div>
-                            <div class="profile-discord-description">Обязательно указать, если включено</div>
-                        </div>
-                        <label class="switch" for="profileHasDiscord">
-                            <input type="checkbox" id="profileHasDiscord" onchange="syncProfileDiscordUI()">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                    <div id="profileDiscordWrap" hidden>
-                        <label class="field-label">
-                            Discord (ссылка или ник)<span class="required-star">*</span>
-                            <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
-                        </label>
-                    </div>
-
-                    <button type="button" class="btn-primary profile-save-button" onclick="saveProfile()">Сохранить профиль</button>
-                </div>
             </div>
 
             <section class="profile-ad-carousel" data-ad-carousel role="region" aria-label="Тестовые рекламные предложения">
@@ -240,6 +206,43 @@
                     <button type="button" class="ad-indicator" data-ad-indicator="2" aria-label="Объявление 3"></button>
                 </div>
             </section>
+
+            <div class="card profile-data-card">
+                <div class="profile-fields">
+                    <div class="form-section-label">ДАННЫЕ ИГРОКА</div>
+                    <label class="field-label">
+                        Твой MMR<span class="required-star">*</span>
+                        <input type="number" id="userMmr" min="0" max="20000" placeholder="Например: 3500" required>
+                    </label>
+                    <label class="field-label">
+                        Порядочность (0–12000)<span class="required-star">*</span>
+                        <input type="number" id="behaviorScore" min="0" max="12000" placeholder="Например: 10500" required>
+                    </label>
+                    <label class="field-label">
+                        Dota 2 Friend ID <small>необязательно</small>
+                        <input type="text" id="dotaId" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Ровно 10 цифр, можно оставить пустым">
+                    </label>
+
+                    <div class="toggle-row profile-discord-toggle">
+                        <div>
+                            <div class="profile-discord-title">Discord</div>
+                            <div class="profile-discord-description">Обязательно указать, если включено</div>
+                        </div>
+                        <label class="switch" for="profileHasDiscord">
+                            <input type="checkbox" id="profileHasDiscord" onchange="syncProfileDiscordUI()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="profileDiscordWrap" hidden>
+                        <label class="field-label">
+                            Discord (ссылка или ник)<span class="required-star">*</span>
+                            <input type="text" id="dsLink" placeholder="Например: https://discord.gg/... или nickname">
+                        </label>
+                    </div>
+
+                    <button type="button" class="btn-primary profile-save-button" onclick="saveProfile()">Сохранить профиль</button>
+                </div>
+            </div>
         </div>
 
     </div>
