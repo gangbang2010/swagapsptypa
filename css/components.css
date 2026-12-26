@@ -1103,11 +1103,11 @@
             white-space: nowrap;
         }
 
-        .marker-pos-1 { left: 77%; top: 84%; }
+        .marker-pos-1 { left: 77%; top: 81%; }
         .marker-pos-2 { left: 38%; top: 53%; }
         .marker-pos-3 { left: 4%; top: 15%; }
-        .marker-pos-4 { left: 4%; top: 30%; }
-        .marker-pos-5 { left: 49%; top: 84%; }
+        .marker-pos-4 { left: 4%; top: 31%; }
+        .marker-pos-5 { left: 49%; top: 81%; }
 
         html[data-faction="dire"] .marker-pos-1 { left: 13%; top: 6%; }
         html[data-faction="dire"] .marker-pos-2 { left: 48%; top: 42%; }
@@ -1216,9 +1216,9 @@
                 letter-spacing: 0.1px;
             }
 
-            .marker-pos-1 { left: 76%; }
+            .marker-pos-1 { left: 69%; }
             .marker-pos-3 { left: 4%; }
-            .marker-pos-5 { left: 43%; }
+            .marker-pos-5 { left: 22%; }
             html[data-faction="dire"] .marker-pos-1 { left: 10%; }
             html[data-faction="dire"] .marker-pos-2 { left: 47%; top: 41%; }
             html[data-faction="dire"] .marker-pos-3 { left: 73%; top: 72%;}
