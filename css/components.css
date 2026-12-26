@@ -1103,17 +1103,17 @@
             white-space: nowrap;
         }
 
-        .marker-pos-1 { left: 31%; top: 80%; }
-        .marker-pos-2 { left: 48%; top: 49%; }
-        .marker-pos-3 { left: 11%; top: 34%; }
-        .marker-pos-4 { left: 60%; top: 65%; }
-        .marker-pos-5 { left: 10%; top: 54%; }
+        .marker-pos-1 { left: 77%; top: 84%; }
+        .marker-pos-2 { left: 38%; top: 53%; }
+        .marker-pos-3 { left: 4%; top: 15%; }
+        .marker-pos-4 { left: 4%; top: 30%; }
+        .marker-pos-5 { left: 49%; top: 84%; }
 
-        html[data-faction="dire"] .marker-pos-1 { left: 63%; top: 22%; }
-        html[data-faction="dire"] .marker-pos-2 { left: 39%; top: 40%; }
-        html[data-faction="dire"] .marker-pos-3 { left: 67%; top: 69%; }
-        html[data-faction="dire"] .marker-pos-4 { left: 71%; top: 34%; }
-        html[data-faction="dire"] .marker-pos-5 { left: 67%; top: 48%; }
+        html[data-faction="dire"] .marker-pos-1 { left: 13%; top: 6%; }
+        html[data-faction="dire"] .marker-pos-2 { left: 48%; top: 42%; }
+        html[data-faction="dire"] .marker-pos-3 { left: 78%; top: 82%; }
+        html[data-faction="dire"] .marker-pos-4 { left: 78%; top: 69%; }
+        html[data-faction="dire"] .marker-pos-5 { left: 31%; top: 6%; }
 
         .map-legend {
             min-height: 27px;
@@ -1216,14 +1216,14 @@
                 letter-spacing: 0.1px;
             }
 
-            .marker-pos-1 { left: 20%; }
-            .marker-pos-3 { left: 2%; }
-            .marker-pos-5 { left: 2%; }
-            html[data-faction="dire"] .marker-pos-1 { left: 53%; }
-            html[data-faction="dire"] .marker-pos-2 { left: 25%; top: 40%; }
-            html[data-faction="dire"] .marker-pos-3 { left: 56%; }
-            html[data-faction="dire"] .marker-pos-4 { left: 61%; top: 38%; }
-            html[data-faction="dire"] .marker-pos-5 { left: 53%; top: 54%; }
+            .marker-pos-1 { left: 76%; }
+            .marker-pos-3 { left: 4%; }
+            .marker-pos-5 { left: 43%; }
+            html[data-faction="dire"] .marker-pos-1 { left: 10%; }
+            html[data-faction="dire"] .marker-pos-2 { left: 47%; top: 41%; }
+            html[data-faction="dire"] .marker-pos-3 { left: 73%; top: 72%;}
+            html[data-faction="dire"] .marker-pos-4 { left: 73%; top: 59%; }
+            html[data-faction="dire"] .marker-pos-5 { left: 32%; top: 6%; }
         }
 
         @media (prefers-reduced-motion: reduce) {
